@@ -7,7 +7,7 @@
 export const PROJECT = {
   name: 'BizBridge',
   tagline: '{{TAGLINE}}', // optional, fallback to positioning line
-  repoUrl: '{{REPO_URL}}',
+  repoUrl: 'https://github.com/otikanelson/Biz-Bridge-Marketplace',
   liveUrl: '{{LIVE_URL}}',
   license: 'MIT',
   startedYear: '{{YEAR_STARTED}}',
@@ -15,25 +15,25 @@ export const PROJECT = {
 
 export const TEAM = [
   {
-    name: '{{DEV_NAME}}',
-    role: '{{DEV_ROLE}}', // e.g. "Lead developer · Full-stack"
-    bio: '{{DEV_BIO}}', // 1–2 sentences
-    avatar: '{{DEV_AVATAR_URL}}', // optional; fall back to initials
+    name: 'Otika Somto Nelson',
+    role: 'Full-stack Developer',
+    bio: 'Full-stack developer building scalable web applications with modern tech stacks. Focused on creating intuitive user experiences and robust backend systems.',
+    avatar: 'https://media.licdn.com/dms/image/v2/D4D03AQGSd-O2NGRsAg/profile-displayphoto-scale_400_400/B4DZiEs0ciHsAg-/0/1754573000427?e=1798675200&v=beta&t=kccQdmjIHbHbaDO4pRH01jXBBstfUHzpvTPJhkYehPM',
     links: {
-      github: '{{DEV_GITHUB}}',
-      linkedin: '{{DEV_LINKEDIN}}',
-      portfolio: '{{DEV_PORTFOLIO}}',
+      github: 'https://github.com/otikanelson',
+      linkedin: 'https://www.linkedin.com/in/otika-somtochukwu-0318622b2/',
+      portfolio: 'https://nelsonotika.vercel.app/',
       email: '{{DEV_EMAIL}}',
     },
   },
   {
-    name: '{{CODEV_NAME}}',
-    role: '{{CODEV_ROLE}}',
-    bio: '{{CODEV_BIO}}',
-    avatar: '{{CODEV_AVATAR_URL}}',
+    name: 'Opara Chukwemeka Victor',
+    role: 'Full-stack Developer',
+    bio: 'Full-stack developer passionate about solving real-world problems through technology. Experienced in building feature-rich applications with clean, maintainable code.',
+    avatar: 'https://media.licdn.com/dms/image/v2/D4E03AQFZv7eiFmkxog/profile-displayphoto-scale_400_400/B4EZ3VjNSjIcAg-/0/1777404283172?e=1798675200&v=beta&t=Hze6wBZdE8Beo93YQa3Ev3u7LqMUJFB-1CJTSpELgX8',
     links: {
-      github: '{{CODEV_GITHUB}}',
-      linkedin: '{{CODEV_LINKEDIN}}',
+      github: 'https://github.com/whitebl3ck',
+      linkedin: 'https://www.linkedin.com/in/vopara/',
       portfolio: '{{CODEV_PORTFOLIO}}',
       email: '{{CODEV_EMAIL}}',
     },
