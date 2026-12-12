@@ -393,10 +393,12 @@ const HomePage = () => {
               </div>
             </div>
           </div>
+
+          {/* About This Project Section */}
           <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
             <div className="border-4 border-red-400 p-6 sm:p-10 md:p-16 text-center">
               <p className="text-sm sm:text-md font-semibold md:text-base">
-                At BizBridge, we are more than just a platform – we are a bridge to a world of possibilities. Discover the difference that dedicated craftsmanship and exceptional service can make. Welcome to BizBridge, where artisans and customers come together to create something extraordinary.
+                BizBridge is an open-source marketplace concept for Lagos artisans. It explores how flexible pricing, structured service requests and simple agreements could help independent craftspeople find and manage work. It's a working demo built in the open.
               </p>
             </div>
             <div className="border-4 border-red-400 p-6 sm:p-10 md:p-16 text-center">
@@ -574,6 +576,101 @@ const HomePage = () => {
                 Join as Artisan
               </button>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Built By Section */}
+      <section className="py-12 sm:py-16 bg-gray-100 border-t-4 border-red-400">
+        <div className="container mx-auto px-4">
+          <h2 className="text-2xl sm:text-3xl font-bold mb-12 text-center">Built By</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 max-w-3xl mx-auto">
+            {/* Otika */}
+            <div className="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
+              <div className="aspect-square overflow-hidden bg-gray-200">
+                <img
+                  src="https://media.licdn.com/dms/image/v2/D4D03AQGSd-O2NGRsAg/profile-displayphoto-scale_400_400/B4DZiEs0ciHsAg-/0/1754573000427?e=1798675200&v=beta&t=kccQdmjIHbHbaDO4pRH01jXBBstfUHzpvTPJhkYehPM"
+                  alt="Otika Somto Nelson"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="p-6">
+                <h3 className="text-lg font-bold mb-1">Otika Somto Nelson</h3>
+                <p className="text-sm text-gray-600 mb-4">Full-stack Developer</p>
+                <div className="flex gap-3 justify-start">
+                  <a
+                    href="https://www.linkedin.com/in/otika-somtochukwu-0318622b2/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-600 hover:text-blue-800 transition text-sm font-semibold"
+                  >
+                    LinkedIn
+                  </a>
+                  <a
+                    href="https://github.com/otikanelson"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-gray-800 hover:text-black transition text-sm font-semibold"
+                  >
+                    GitHub
+                  </a>
+                  <a
+                    href="https://nelsonotika.vercel.app/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-red-500 hover:text-red-700 transition text-sm font-semibold"
+                  >
+                    Portfolio
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            {/* Chukwemeka */}
+            <div className="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
+              <div className="aspect-square overflow-hidden bg-gray-200">
+                <img
+                  src="https://media.licdn.com/dms/image/v2/D4E03AQFZv7eiFmkxog/profile-displayphoto-scale_400_400/B4EZ3VjNSjIcAg-/0/1777404283172?e=1798675200&v=beta&t=Hze6wBZdE8Beo93YQa3Ev3u7LqMUJFB-1CJTSpELgX8"
+                  alt="Opara Chukwemeka Victor"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="p-6">
+                <h3 className="text-lg font-bold mb-1">Opara Chukwemeka Victor</h3>
+                <p className="text-sm text-gray-600 mb-4">Full-stack Developer</p>
+                <div className="flex gap-3 justify-start">
+                  <a
+                    href="https://www.linkedin.com/in/vopara/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-600 hover:text-blue-800 transition text-sm font-semibold"
+                  >
+                    LinkedIn
+                  </a>
+                  <a
+                    href="https://github.com/whitebl3ck"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-gray-800 hover:text-black transition text-sm font-semibold"
+                  >
+                    GitHub
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Project Link */}
+          <div className="text-center mt-12">
+            <p className="text-gray-600 mb-4">Open-source project available on</p>
+            <a
+              href="https://github.com/otikanelson/Biz-Bridge-Marketplace"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block bg-black text-white px-6 py-3 rounded-lg font-semibold hover:bg-gray-800 transition"
+            >
+              View on GitHub
+            </a>
           </div>
         </div>
       </section>
