@@ -71,15 +71,6 @@ const Footer = ({ variant = 'full' }) => {
                   GitHub Repository
                 </a>
               )}
-              <a
-                href="https://github.com/otikanelson/Biz-Bridge-Marketplace"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 text-gray-300 hover:text-red-400 transition text-sm"
-              >
-                <GitBranch className="w-4 h-4" />
-                View Source
-              </a>
             </div>
           </div>
 
