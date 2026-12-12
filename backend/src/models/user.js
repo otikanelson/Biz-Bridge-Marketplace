@@ -48,6 +48,17 @@ const UserSchema = new mongoose.Schema({
     type: Boolean,
     default: false
     // ✅ REMOVED: index: true - using schema.index() instead
+    // Note: To be retired in Spec 3 and replaced with isEmailVerified
+  },
+  emailVerifiedAt: {
+    type: Date,
+    default: null
+  },
+  emailVerification: {
+    codeHash: { type: String, select: false },
+    expiresAt: { type: Date, select: false },
+    attempts: { type: Number, default: 0, select: false },
+    lastSentAt: { type: Date, select: false }
   },
   lastActive: {
     type: Date,
@@ -58,24 +69,24 @@ const UserSchema = new mongoose.Schema({
   // Personal Information
   fullName: {
     type: String,
-    required: function() { return this.role === 'customer'; },
+    required: function () { return this.role === 'customer'; },
     trim: true,
     maxlength: [100, 'Full name cannot exceed 100 characters']
   },
-  
+
   // Customer Location
   customerLocation: {
     city: {
       type: String,
-      required: function() { return this.role === 'customer' && this.customerLocation; }
+      required: function () { return this.role === 'customer' && this.customerLocation; }
     },
     state: {
       type: String,
-      required: function() { return this.role === 'customer' && this.customerLocation; }
+      required: function () { return this.role === 'customer' && this.customerLocation; }
     },
     lga: String
   },
-  
+
   // Saved Addresses (max 5)
   savedAddresses: {
     type: [{
@@ -114,13 +125,13 @@ const UserSchema = new mongoose.Schema({
       }
     }],
     validate: {
-      validator: function(addresses) {
+      validator: function (addresses) {
         return addresses.length <= 5;
       },
       message: "Cannot save more than 5 addresses"
     }
   },
-  
+
   // Customer Preferences
   preferences: {
     favoriteCategories: [{
@@ -146,7 +157,7 @@ const UserSchema = new mongoose.Schema({
       }
     }
   },
-  
+
   // Customer Relationships
   savedArtisans: [{
     type: mongoose.Schema.Types.ObjectId,
@@ -161,7 +172,7 @@ const UserSchema = new mongoose.Schema({
   // Business Identity
   contactName: {
     type: String,
-    required: function() { return this.role === 'artisan'; },
+    required: function () { return this.role === 'artisan'; },
     trim: true,
     maxlength: [100, 'Contact name cannot exceed 100 characters']
   },
@@ -175,11 +186,11 @@ const UserSchema = new mongoose.Schema({
     trim: true,
     maxlength: [1000, 'Business description cannot exceed 1000 characters']
   },
-  
+
   // Contact Information
   phoneNumber: {
     type: String,
-    required: function() { return this.role === 'artisan'; },
+    required: function () { return this.role === 'artisan'; },
     trim: true,
     match: [/^[\+]?[0-9\s\-\(\)]{10,15}$/, 'Please enter a valid phone number']
   },
@@ -188,7 +199,7 @@ const UserSchema = new mongoose.Schema({
     trim: true,
     match: [/^[\+]?[0-9\s\-\(\)]{10,15}$/, 'Please enter a valid WhatsApp number']
   },
-  
+
   // Business Location
   location: {
     address: {
@@ -198,21 +209,21 @@ const UserSchema = new mongoose.Schema({
     },
     city: {
       type: String,
-      required: function() { return this.role === 'artisan'; },
+      required: function () { return this.role === 'artisan'; },
       trim: true
     },
     state: {
       type: String,
-      required: function() { return this.role === 'artisan'; },
+      required: function () { return this.role === 'artisan'; },
       trim: true
     },
     lga: {
       type: String,
-      required: function() { return this.role === 'artisan'; },
+      required: function () { return this.role === 'artisan'; },
       trim: true
     }
   },
-  
+
   // Business Details
   business: {
     yearEstablished: {
@@ -261,7 +272,7 @@ const UserSchema = new mongoose.Schema({
       }
     }
   },
-  
+
   // Professional Information
   professional: {
     specialties: [{
@@ -291,13 +302,13 @@ const UserSchema = new mongoose.Schema({
       match: [/^(https?:\/\/|\/uploads\/)/, 'Invalid portfolio image URL']
     }]
   },
-  
+
   // Service Relationships
   services: [{
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Service'
   }],
-  
+
   // Analytics & Performance
   analytics: {
     profileViews: {
@@ -333,7 +344,7 @@ const UserSchema = new mongoose.Schema({
       min: 0
     }
   },
-  
+
   // Featured Status
   featured: {
     isFeatured: {
@@ -350,7 +361,7 @@ const UserSchema = new mongoose.Schema({
       min: 0
     }
   },
-  
+
   // Privacy & Settings
   settings: {
     showPhoneNumber: {
@@ -387,7 +398,7 @@ const UserSchema = new mongoose.Schema({
   adminLevel: {
     type: String,
     enum: ['super_admin', 'admin', 'moderator'],
-    required: function() { return this.role === 'admin'; }
+    required: function () { return this.role === 'admin'; }
   },
   adminPermissions: [{
     type: String,
@@ -406,6 +417,7 @@ UserSchema.index({ username: 1 }, { unique: true });
 UserSchema.index({ role: 1 });
 UserSchema.index({ isActive: 1 });
 UserSchema.index({ isVerified: 1 });
+UserSchema.index({ emailVerifiedAt: 1 }); // For verified status queries
 UserSchema.index({ 'location.city': 1, 'location.state': 1 }); // For location searches
 UserSchema.index({ 'customerLocation.city': 1, 'customerLocation.state': 1 }); // For customer location searches
 UserSchema.index({ 'professional.specialties': 1 }); // For specialty searches
@@ -415,15 +427,20 @@ UserSchema.index({ createdAt: -1 }); // For newest users
 UserSchema.index({ lastActive: -1 }); // For active user queries
 
 // ========== VIRTUAL FIELDS ==========
+// Email verification status
+UserSchema.virtual('isEmailVerified').get(function () {
+  return !!this.emailVerifiedAt;
+});
+
 // Check if featured status is currently active
-UserSchema.virtual('isCurrentlyFeatured').get(function() {
+UserSchema.virtual('isCurrentlyFeatured').get(function () {
   if (!this.featured.isFeatured) return false;
   if (!this.featured.featuredUntil) return true;
   return new Date() < this.featured.featuredUntil;
 });
 
 // Get display name based on role
-UserSchema.virtual('displayName').get(function() {
+UserSchema.virtual('displayName').get(function () {
   if (this.role === 'customer') {
     return this.fullName || this.username;
   } else if (this.role === 'artisan') {
@@ -433,7 +450,7 @@ UserSchema.virtual('displayName').get(function() {
 });
 
 // Get location display string
-UserSchema.virtual('locationDisplay').get(function() {
+UserSchema.virtual('locationDisplay').get(function () {
   if (this.role === 'customer' && this.customerLocation) {
     return `${this.customerLocation.city}, ${this.customerLocation.state}`;
   } else if (this.role === 'artisan' && this.location) {
@@ -443,44 +460,44 @@ UserSchema.virtual('locationDisplay').get(function() {
 });
 
 // Get completion percentage
-UserSchema.virtual('profileCompletionPercentage').get(function() {
+UserSchema.virtual('profileCompletionPercentage').get(function () {
   let totalFields = 0;
   let completedFields = 0;
-  
+
   // Core fields
   const coreFields = ['email', 'username', 'profileImage'];
   totalFields += coreFields.length;
   completedFields += coreFields.filter(field => this[field]).length;
-  
+
   if (this.role === 'customer') {
     const customerFields = ['fullName', 'customerLocation.city', 'customerLocation.state'];
     totalFields += customerFields.length;
     completedFields += customerFields.filter(field => {
-      const value = field.includes('.') ? 
+      const value = field.includes('.') ?
         field.split('.').reduce((obj, key) => obj?.[key], this) : this[field];
       return value;
     }).length;
   } else if (this.role === 'artisan') {
     const artisanFields = [
-      'contactName', 'businessName', 'phoneNumber', 'location.city', 
+      'contactName', 'businessName', 'phoneNumber', 'location.city',
       'location.state', 'location.lga', 'businessDescription'
     ];
     totalFields += artisanFields.length;
     completedFields += artisanFields.filter(field => {
-      const value = field.includes('.') ? 
+      const value = field.includes('.') ?
         field.split('.').reduce((obj, key) => obj?.[key], this) : this[field];
       return value;
     }).length;
   }
-  
+
   return Math.round((completedFields / totalFields) * 100);
 });
 
 // ========== MIDDLEWARE ==========
 // Hash password before saving
-UserSchema.pre('save', async function(next) {
+UserSchema.pre('save', async function (next) {
   if (!this.isModified('password')) return next();
-  
+
   try {
     const salt = await bcrypt.genSalt(12);
     this.password = await bcrypt.hash(this.password, salt);
@@ -491,7 +508,7 @@ UserSchema.pre('save', async function(next) {
 });
 
 // Update lastActive on login
-UserSchema.pre('save', function(next) {
+UserSchema.pre('save', function (next) {
   if (this.isModified('lastActive') || this.isNew) {
     this.lastActive = new Date();
   }
@@ -500,7 +517,7 @@ UserSchema.pre('save', function(next) {
 
 // ========== INSTANCE METHODS ==========
 // Compare password for login
-UserSchema.methods.comparePassword = async function(candidatePassword) {
+UserSchema.methods.comparePassword = async function (candidatePassword) {
   try {
     return await bcrypt.compare(candidatePassword, this.password);
   } catch (error) {
@@ -509,31 +526,31 @@ UserSchema.methods.comparePassword = async function(candidatePassword) {
 };
 
 // Feature/unfeature artisan
-UserSchema.methods.setFeatured = async function(featured = true, duration = null, order = 0) {
+UserSchema.methods.setFeatured = async function (featured = true, duration = null, order = 0) {
   if (this.role !== 'artisan') {
     throw new Error('Only artisans can be featured');
   }
-  
+
   this.featured.isFeatured = featured;
   this.featured.featuredOrder = order;
-  
+
   if (featured && duration) {
     // Set expiry date if duration is provided (in days)
     this.featured.featuredUntil = new Date(Date.now() + (duration * 24 * 60 * 60 * 1000));
   } else if (!featured) {
     this.featured.featuredUntil = null;
   }
-  
+
   return this.save();
 };
 
 // Update analytics
-UserSchema.methods.incrementProfileViews = async function() {
+UserSchema.methods.incrementProfileViews = async function () {
   this.analytics.profileViews += 1;
   return this.save();
 };
 
-UserSchema.methods.updateRating = async function(newRating) {
+UserSchema.methods.updateRating = async function (newRating) {
   const currentTotal = this.analytics.averageRating * this.analytics.totalReviews;
   this.analytics.totalReviews += 1;
   this.analytics.averageRating = (currentTotal + newRating) / this.analytics.totalReviews;
@@ -541,7 +558,7 @@ UserSchema.methods.updateRating = async function(newRating) {
 };
 
 // Get public profile data
-UserSchema.methods.getPublicProfile = function() {
+UserSchema.methods.getPublicProfile = function () {
   const publicData = {
     _id: this._id,
     username: this.username,
@@ -553,7 +570,7 @@ UserSchema.methods.getPublicProfile = function() {
     displayName: this.displayName,
     locationDisplay: this.locationDisplay
   };
-  
+
   if (this.role === 'customer') {
     publicData.fullName = this.fullName;
   } else if (this.role === 'artisan') {
@@ -584,13 +601,13 @@ UserSchema.methods.getPublicProfile = function() {
       featured: this.featured
     });
   }
-  
+
   return publicData;
 };
 
 // ========== STATIC METHODS ==========
 // Get featured artisans
-UserSchema.statics.getFeaturedArtisans = function(limit = 6) {
+UserSchema.statics.getFeaturedArtisans = function (limit = 6) {
   return this.find({
     role: 'artisan',
     isActive: true,
@@ -600,34 +617,34 @@ UserSchema.statics.getFeaturedArtisans = function(limit = 6) {
       { 'featured.featuredUntil': { $gt: new Date() } }
     ]
   })
-  .sort({ 'featured.featuredOrder': 1, createdAt: -1 })
-  .limit(limit)
-  .select('contactName businessName profileImage location professional analytics featured');
+    .sort({ 'featured.featuredOrder': 1, createdAt: -1 })
+    .limit(limit)
+    .select('contactName businessName profileImage location professional analytics featured');
 };
 
 // Search artisans by criteria
-UserSchema.statics.searchArtisans = function(criteria = {}) {
+UserSchema.statics.searchArtisans = function (criteria = {}) {
   const query = {
     role: 'artisan',
     isActive: true
   };
-  
+
   if (criteria.city) {
     query['location.city'] = new RegExp(criteria.city, 'i');
   }
-  
+
   if (criteria.state) {
     query['location.state'] = new RegExp(criteria.state, 'i');
   }
-  
+
   if (criteria.specialty) {
     query['professional.specialties'] = criteria.specialty;
   }
-  
+
   if (criteria.minRating) {
     query['analytics.averageRating'] = { $gte: criteria.minRating };
   }
-  
+
   return this.find(query)
     .sort({ 'analytics.averageRating': -1, 'analytics.profileViews': -1 })
     .limit(criteria.limit || 20);

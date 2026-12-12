@@ -1,5 +1,5 @@
 // middleware/authMiddleware.js
-import jwt from 'jsonwebtoken';
+import { verifyToken } from '../utils/jwt.js';
 import User from '../models/user.js';
 
 // Protect routes - verify user is authenticated
@@ -16,21 +16,22 @@ export const protect = async (req, res, next) => {
     if (!token) {
       return res.status(401).json({
         success: false,
-        message: 'Not authorized to access this route'
+        message: 'Not authorized to access this route',
       });
     }
 
     try {
-      // Verify token
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      // Verify token using new JWT utils
+      const decoded = verifyToken(token);
 
-      // Get user from token
-      req.user = await User.findById(decoded.userId).select('-password');
-      
+      // Get user from token (decoded._id or decoded.userId, depending on what was encoded)
+      const userId = decoded._id || decoded.userId;
+      req.user = await User.findById(userId).select('-password');
+
       if (!req.user) {
         return res.status(401).json({
           success: false,
-          message: 'User not found'
+          message: 'User not found',
         });
       }
 
@@ -38,13 +39,13 @@ export const protect = async (req, res, next) => {
     } catch (error) {
       return res.status(401).json({
         success: false,
-        message: 'Not authorized to access this route'
+        message: 'Not authorized to access this route',
       });
     }
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: 'Server error'
+      message: 'Server error',
     });
   }
 };
@@ -55,7 +56,7 @@ export const authorize = (role) => {
     if (req.user.role !== role) {
       return res.status(403).json({
         success: false,
-        message: `Role ${req.user.role} is not authorized to access this route`
+        message: `Role ${req.user.role} is not authorized to access this route`,
       });
     }
     next();

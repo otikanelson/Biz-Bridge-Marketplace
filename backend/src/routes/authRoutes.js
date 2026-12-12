@@ -1,20 +1,42 @@
 // backend/src/routes/authRoutes.js
 import express from 'express';
+import rateLimit from 'express-rate-limit';
 import { protect } from '../middleware/authMiddleware.js';
+import { requireVerifiedEmail } from '../middleware/requireVerifiedEmail.js';
 import { uploadProfileImage, uploadCACDocument } from '../middleware/upload.js';
 import {
   registerUser,
   loginUser,
-  getCurrentUser
+  getCurrentUser,
+  verifyEmailController,
+  resendVerificationController,
+  logoutUser,
 } from '../controllers/authController.js';
 import User from '../models/user.js';
 
 const router = express.Router();
 
+// Rate limiters
+const registerLoginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 20, // 20 requests per 15 minutes per IP
+  message: { success: false, message: 'Too many registration/login attempts, please try again later' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const verifyLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10, // 10 requests per 15 minutes per IP
+  message: { success: false, message: 'Too many verification attempts, please try again later' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 // @desc    Register customer
 // @route   POST /api/auth/register/customer
 // @access  Public
-router.post('/register/customer', uploadProfileImage.single('profileImage'), (req, res, next) => {
+router.post('/register/customer', registerLoginLimiter, uploadProfileImage.single('profileImage'), (req, res, next) => {
   req.body.role = 'customer';
   next();
 }, registerUser);
@@ -22,7 +44,7 @@ router.post('/register/customer', uploadProfileImage.single('profileImage'), (re
 // @desc    Register artisan
 // @route   POST /api/auth/register/artisan
 // @access  Public
-router.post('/register/artisan', uploadProfileImage.single('profileImage'), (req, res, next) => {
+router.post('/register/artisan', registerLoginLimiter, uploadProfileImage.single('profileImage'), (req, res, next) => {
   req.body.role = 'artisan';
   next();
 }, registerUser);
@@ -30,24 +52,27 @@ router.post('/register/artisan', uploadProfileImage.single('profileImage'), (req
 // @desc    Login user
 // @route   POST /api/auth/login
 // @access  Public
-router.post('/login', loginUser);
+router.post('/login', registerLoginLimiter, loginUser);
+
+// @desc    Verify email
+// @route   POST /api/auth/verify-email
+// @access  Private
+router.post('/verify-email', protect, verifyLimiter, verifyEmailController);
+
+// @desc    Resend verification code
+// @route   POST /api/auth/resend-verification
+// @access  Private
+router.post('/resend-verification', protect, verifyLimiter, resendVerificationController);
 
 // @desc    Get current user
 // @route   GET /api/auth/me
 // @access  Private
 router.get('/me', protect, getCurrentUser);
 
-// @desc    Logout user (frontend handles token removal)
+// @desc    Logout user
 // @route   POST /api/auth/logout
 // @access  Private
-router.post('/logout', protect, (req, res) => {
-  // Since we're using JWT tokens, logout is handled on the frontend
-  // by removing the token from localStorage. This endpoint just confirms logout.
-  res.json({
-    success: true,
-    message: 'Logged out successfully'
-  });
-});
+router.post('/logout', protect, logoutUser);
 
 // @desc    Upload CAC document
 // @route   POST /api/auth/upload-cac/:userId
@@ -57,25 +82,25 @@ router.post('/upload-cac/:userId', protect, uploadCACDocument.single('cacDocumen
     if (!req.file) {
       return res.status(400).json({
         success: false,
-        message: 'No CAC document uploaded'
+        message: 'No CAC document uploaded',
       });
     }
 
     const { userId } = req.params;
-    
+
     // Find the user and ensure they're an artisan
     const user = await User.findById(userId);
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: 'User not found'
+        message: 'User not found',
       });
     }
 
     if (user.role !== 'artisan') {
       return res.status(400).json({
         success: false,
-        message: 'Only artisans can upload CAC documents'
+        message: 'Only artisans can upload CAC documents',
       });
     }
 
@@ -83,7 +108,7 @@ router.post('/upload-cac/:userId', protect, uploadCACDocument.single('cacDocumen
     if (req.user._id.toString() !== userId) {
       return res.status(403).json({
         success: false,
-        message: 'You can only upload your own CAC document'
+        message: 'You can only upload your own CAC document',
       });
     }
 
@@ -91,20 +116,17 @@ router.post('/upload-cac/:userId', protect, uploadCACDocument.single('cacDocumen
     user.CACDocument = req.file.path;
     await user.save();
 
-    console.log('CAC document uploaded for user:', userId);
-
     res.json({
       success: true,
       message: 'CAC document uploaded successfully',
-      documentPath: req.file.path
+      documentPath: req.file.path,
     });
-
   } catch (error) {
-    console.error('CAC document upload error:', error);
+    console.error('[AUTH] CAC document upload error:', error.message);
     res.status(500).json({
       success: false,
       message: 'Failed to upload CAC document',
-      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
     });
   }
 });

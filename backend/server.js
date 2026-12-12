@@ -9,16 +9,29 @@ import { fileURLToPath } from 'url';
 // Load environment variables
 dotenv.config();
 
+// ========== STARTUP VALIDATION ==========
+// Check required environment variables
+if (!process.env.JWT_SECRET) {
+  console.error('[FATAL] JWT_SECRET environment variable is not set. Cannot start server.');
+  console.error('Please set JWT_SECRET in your .env file or environment variables.');
+  process.exit(1);
+}
+
+console.log('[OK] JWT_SECRET is configured');
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // ========== IMPORT ROUTES ==========
 import authRoutes from './src/routes/authRoutes.js';
+import metaRoutes from './src/routes/metaRoutes.js';
+import demoInboxRoutes from './src/routes/demoInboxRoutes.js';
 import serviceRoutes from './src/routes/serviceRoutes.js';
 import userRoutes from './src/routes/userRoutes.js';
 import profileRoutes from './src/routes/profileRoutes.js';
 import serviceRequestRoutes from './src/routes/serviceRequestRoutes.js';
 import bookingRoutes from './src/routes/bookingRoutes.js';
+
 
 const app = express();
 
@@ -100,6 +113,14 @@ if (process.env.NODE_ENV === 'development') {
 
 // ========== API ROUTES ==========
 app.use('/api/auth', authRoutes);
+app.use('/api/meta', metaRoutes);
+
+// Demo inbox route (only available if MAIL_PROVIDER=demo)
+if (process.env.MAIL_PROVIDER === 'demo') {
+  app.use('/api/demo-inbox', demoInboxRoutes);
+  console.log('[OK] Demo inbox route registered (MAIL_PROVIDER=demo)');
+}
+
 app.use('/api/services', serviceRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/profiles', profileRoutes);

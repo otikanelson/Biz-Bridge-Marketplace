@@ -7,6 +7,7 @@
     "dev": "nodemon server.js",
     "seed:adverts": "node src/scripts/seed-adverts.js",
     "data:purge": "node src/scripts/purge-seed-data.js",
+    "user:verify": "node src/scripts/verify-user.js",
     "test": "vitest run",
     "migrate": "node src/scripts/migrateNoPaymentSystem.js"
   },
@@ -23,6 +24,7 @@
     "cors": "^2.8.5",
     "dotenv": "^16.3.1",
     "express": "^4.18.2",
+    "express-rate-limit": "^7.1.5",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.0.0",
     "multer": "^1.4.5-lts.1",
