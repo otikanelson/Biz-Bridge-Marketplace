@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { GitBranch, Github, Linkedin } from 'lucide-react';
+import { GitBranch, Code2, Linkedin } from 'lucide-react';
 import { PROJECT, TEAM, isPlaceholder } from '../../config/credits';
 
 const Footer = ({ variant = 'full' }) => {
@@ -63,7 +63,7 @@ const Footer = ({ variant = 'full' }) => {
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 text-gray-300 hover:text-red-400 transition text-sm"
                 >
-                  <Github className="w-4 h-4" />
+                  <Code2 className="w-4 h-4" />
                   GitHub Repository
                 </a>
               )}
@@ -103,7 +103,7 @@ const Footer = ({ variant = 'full' }) => {
                     className="text-gray-400 hover:text-red-400 transition"
                     title="GitHub"
                   >
-                    <Github className="w-4 h-4" />
+                    <Code2 className="w-4 h-4" />
                   </a>
                 </div>
               </div>
@@ -128,7 +128,7 @@ const Footer = ({ variant = 'full' }) => {
                     className="text-gray-400 hover:text-red-400 transition"
                     title="GitHub"
                   >
-                    <Github className="w-4 h-4" />
+                    <Code2 className="w-4 h-4" />
                   </a>
                 </div>
               </div>
