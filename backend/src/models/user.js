@@ -403,7 +403,13 @@ const UserSchema = new mongoose.Schema({
   adminPermissions: [{
     type: String,
     enum: ['manage_users', 'manage_services', 'manage_featured', 'view_analytics', 'moderate_content']
-  }]
+  }],
+
+  // ========== DEMO ACCOUNT FLAG (Spec 4) ==========
+  isDemo: {
+    type: Boolean,
+    default: false
+  }
 }, {
   timestamps: true,
   toJSON: { virtuals: true },
@@ -418,6 +424,7 @@ UserSchema.index({ role: 1 });
 UserSchema.index({ isActive: 1 });
 UserSchema.index({ isVerified: 1 });
 UserSchema.index({ emailVerifiedAt: 1 }); // For verified status queries
+UserSchema.index({ isDemo: 1 }); // For demo user lookup (Spec 4)
 UserSchema.index({ 'location.city': 1, 'location.state': 1 }); // For location searches
 UserSchema.index({ 'customerLocation.city': 1, 'customerLocation.state': 1 }); // For customer location searches
 UserSchema.index({ 'professional.specialties': 1 }); // For specialty searches

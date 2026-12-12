@@ -166,6 +166,14 @@ export const loginUser = async (req, res) => {
       });
     }
 
+    // Reject demo account password login (Spec 4)
+    if (user.isDemo) {
+      return res.status(403).json({
+        code: 'DEMO_ACCOUNT',
+        message: 'Use "Try as a customer" to open the demo account.',
+      });
+    }
+
     // Compare password
     const isMatch = await user.comparePassword(password);
     if (!isMatch) {
@@ -188,6 +196,7 @@ export const loginUser = async (req, res) => {
         email: user.email,
         role: user.role,
         isEmailVerified: !!user.emailVerifiedAt,
+        isDemo: user.isDemo,
         ...(user.role === 'customer' && {
           fullName: user.fullName,
           customerLocation: user.customerLocation,

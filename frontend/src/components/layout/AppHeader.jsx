@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import DemoBanner from './DemoBanner';
 
 const CATEGORIES = [
   'Woodworking', 'Pottery & Ceramics', 'Leathercraft', 'Textile Art',
@@ -36,7 +37,7 @@ const AppHeader = ({
   activeCategory = '', // NEW: Track active category
 }) => {
   const navigate = useNavigate();
-  const { isAuthenticated, userType, logout } = useAuth();
+  const { isAuthenticated, userType, logout, isDemo } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const goTo = (path) => {
@@ -82,7 +83,22 @@ const AppHeader = ({
   ];
 
   return (
-    <header className="bg-black text-white w-full sticky top-0 z-50">
+    <>
+      {/* Demo Banner (Spec 4) */}
+      {isDemo && (
+        <DemoBanner
+          onCreateAccount={() => {
+            logout();
+            navigate('/signup');
+          }}
+          onExit={() => {
+            logout();
+            navigate('/');
+          }}
+        />
+      )}
+
+      <header className="bg-black text-white w-full sticky top-0 z-50">
 
       {/* ── MOBILE HEADER ── */}
       <div className="md:hidden">
@@ -272,7 +288,14 @@ const AppHeader = ({
               <>
                 <div className="text-center cursor-pointer" onClick={() => navigate('/dashboard')}>
                   <div className="text-xs">Hello, {userType}</div>
-                  <div className="text-sm font-bold">Dashboard</div>
+                  <div className="text-sm font-bold">
+                    Dashboard
+                    {isDemo && (
+                      <span className="ml-2 px-2 py-1 bg-blue-100 text-blue-900 text-xs font-semibold rounded inline-block">
+                        Demo
+                      </span>
+                    )}
+                  </div>
                 </div>
                 {userType === 'customer' && (
                   <div className="text-center cursor-pointer" onClick={() => navigate('/bookings/my-bookings')}>
@@ -404,6 +427,7 @@ const AppHeader = ({
         </>
       )}
     </header>
+    </>
   );
 };
 

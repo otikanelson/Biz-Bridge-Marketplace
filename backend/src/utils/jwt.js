@@ -8,22 +8,26 @@ if (!JWT_SECRET) {
 
 /**
  * Sign a token for a user
- * @param {Object} user - User object with _id, email, role
+ * @param {Object} user - User object with _id, email, role, isDemo
+ * @param {Object} options - Optional JWT sign options (e.g., { expiresIn: '12h' })
  * @returns {string} JWT token
  */
-export function signToken(user) {
+export function signToken(user, options = {}) {
   if (!user || !user._id) {
     throw new Error('User object with _id is required to sign token');
   }
+
+  const defaultOptions = { expiresIn: '7d' };
 
   return jwt.sign(
     {
       _id: user._id.toString(),
       email: user.email,
       role: user.role,
+      isDemo: user.isDemo || false,
     },
     JWT_SECRET,
-    { expiresIn: '7d' }
+    { ...defaultOptions, ...options }
   );
 }
 

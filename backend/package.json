@@ -8,6 +8,8 @@
     "seed:adverts": "node src/scripts/seed-adverts.js",
     "data:purge": "node src/scripts/purge-seed-data.js",
     "user:verify": "node src/scripts/verify-user.js",
+    "demo:setup": "node src/scripts/demo-setup.js",
+    "demo:reset": "node src/scripts/demo-reset.js",
     "test": "vitest run",
     "migrate": "node src/scripts/migrateNoPaymentSystem.js"
   },

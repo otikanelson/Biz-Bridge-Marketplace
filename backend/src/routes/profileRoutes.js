@@ -1,6 +1,7 @@
 // backend/src/routes/profileRoutes.js - FIXED VERSION
 import express from 'express';
 import { protect } from '../middleware/authMiddleware.js';
+import { blockDemoUser } from '../middleware/blockDemoUser.js';
 import { uploadProfileImage } from '../middleware/upload.js';
 import {
   getUserProfile,
@@ -25,12 +26,12 @@ router.get('/me', protect, getMyProfile);
 // @desc    Update current user's profile
 // @route   PUT /api/profiles/me
 // @access  Private
-router.put('/me', protect, updateMyProfile);
+router.put('/me', protect, blockDemoUser, updateMyProfile);
 
 // @desc    Upload profile image
 // @route   POST /api/profiles/me/image
 // @access  Private
-router.post('/me/image', protect, uploadProfileImage.single('profileImage'), uploadImage);
+router.post('/me/image', protect, blockDemoUser, uploadProfileImage.single('profileImage'), uploadImage);
 
 // @desc    Get any user's profile by ID (public view, but context-aware if authenticated)
 // @route   GET /api/profiles/:userId

@@ -17,6 +17,8 @@ export const AuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState(null);
+  const [isDemo, setIsDemo] = useState(false);
+  const [demoLoginEnabled, setDemoLoginEnabled] = useState(false);
 
   // Initialize authentication state
   useEffect(() => {
@@ -158,8 +160,68 @@ export const AuthProvider = ({ children }) => {
     logoutUser(); // This clears the token
     setCurrentUser(null);
     setIsAuthenticated(false);
+    setIsDemo(false);
     setAuthError(null);
   };
+
+  // ✅ NEW: Fetch auth metadata and demo login enabled status (Spec 4)
+  const fetchAuthMeta = async () => {
+    try {
+      const { API_URL } = await import('../config/api');
+      const res = await fetch(`${API_URL}/api/meta/auth`);
+      const data = await res.json();
+      setDemoLoginEnabled(data.demoLoginEnabled || false);
+    } catch (err) {
+      console.error('Failed to fetch auth meta:', err);
+      setDemoLoginEnabled(false);
+    }
+  };
+
+  // ✅ NEW: Demo login (Spec 4)
+  const demoLogin = async () => {
+    setAuthError(null);
+    setLoading(true);
+    
+    try {
+      const { API_URL } = await import('../config/api');
+      const res = await fetch(`${API_URL}/api/auth/demo-login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      if (res.status === 404 || res.status === 503) {
+        const data = await res.json();
+        throw new Error(data.error || 'Demo login failed');
+      }
+
+      if (!res.ok) throw new Error('Demo login failed');
+
+      const data = await res.json();
+      localStorage.setItem('token', data.token);
+      setAuthToken(data.token);
+      setCurrentUser(data.user);
+      setIsAuthenticated(true);
+      setIsDemo(data.user.isDemo || true);
+      setAuthError(null);
+      
+      return { success: true, user: data.user };
+    } catch (err) {
+      setAuthError(err.message);
+      return { success: false, message: err.message };
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Load auth meta on mount
+  useEffect(() => {
+    fetchAuthMeta();
+  }, []);
+
+  // Update isDemo based on currentUser
+  useEffect(() => {
+    setIsDemo(currentUser?.isDemo || false);
+  }, [currentUser]);
 
   // Get user type helper
   const userType = currentUser?.role || null;
@@ -183,8 +245,11 @@ export const AuthProvider = ({ children }) => {
     userType,
     loading,
     authError,
+    isDemo,
+    demoLoginEnabled,
     login,
     logout,
+    demoLogin,
     registerNewCustomer, // ✅ NEW: Added customer registration
     registerNewArtisan,  // ✅ NEW: Added artisan registration
     getDisplayName,

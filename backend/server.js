@@ -26,6 +26,7 @@ const __dirname = path.dirname(__filename);
 import authRoutes from './src/routes/authRoutes.js';
 import metaRoutes from './src/routes/metaRoutes.js';
 import demoInboxRoutes from './src/routes/demoInboxRoutes.js';
+import internalRoutes from './src/routes/internalRoutes.js';
 import serviceRoutes from './src/routes/serviceRoutes.js';
 import userRoutes from './src/routes/userRoutes.js';
 import profileRoutes from './src/routes/profileRoutes.js';
@@ -120,6 +121,10 @@ if (process.env.MAIL_PROVIDER === 'demo') {
   app.use('/api/demo-inbox', demoInboxRoutes);
   console.log('[OK] Demo inbox route registered (MAIL_PROVIDER=demo)');
 }
+
+// Internal routes (cron jobs, admin tasks)
+app.use('/api/internal', internalRoutes);
+console.log('[OK] Internal routes registered');
 
 app.use('/api/services', serviceRoutes);
 app.use('/api/users', userRoutes);

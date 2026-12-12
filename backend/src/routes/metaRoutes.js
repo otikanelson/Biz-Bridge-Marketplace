@@ -12,6 +12,7 @@ router.get('/auth', (req, res) => {
   res.json({
     success: true,
     mailProvider: process.env.MAIL_PROVIDER || 'demo',
+    demoLoginEnabled: process.env.DEMO_LOGIN_ENABLED === 'true',
   });
 });
 

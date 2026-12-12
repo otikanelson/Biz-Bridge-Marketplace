@@ -35,6 +35,9 @@ export const protect = async (req, res, next) => {
         });
       }
 
+      // Set req.isDemo from database record (Spec 4)
+      req.isDemo = !!req.user.isDemo;
+
       next();
     } catch (error) {
       return res.status(401).json({

@@ -54,6 +54,53 @@ router.post('/register/artisan', registerLoginLimiter, uploadProfileImage.single
 // @access  Public
 router.post('/login', registerLoginLimiter, loginUser);
 
+// @desc    Demo login (Spec 4)
+// @route   POST /api/auth/demo-login
+// @access  Public
+router.post('/demo-login', registerLoginLimiter, async (req, res) => {
+  try {
+    // Check if demo login is enabled
+    if (process.env.DEMO_LOGIN_ENABLED !== 'true') {
+      return res.status(404).json({ error: 'Not found' });
+    }
+
+    // Find demo user
+    const demoUser = await User.findOne({ isDemo: true, role: 'customer' });
+    if (!demoUser) {
+      return res.status(503).json({
+        error: 'Demo account not set up. Run `npm run demo:setup`.',
+      });
+    }
+
+    // Import signToken here to avoid circular dependency
+    const { signToken } = await import('../utils/jwt.js');
+
+    // Issue 12-hour token
+    const token = signToken(demoUser, { expiresIn: '12h' });
+
+    res.status(200).json({
+      success: true,
+      message: 'Demo login successful',
+      token,
+      user: {
+        _id: demoUser._id,
+        username: demoUser.username,
+        email: demoUser.email,
+        role: demoUser.role,
+        fullName: demoUser.fullName,
+        isEmailVerified: !!demoUser.emailVerifiedAt,
+        isDemo: true,
+      },
+    });
+  } catch (error) {
+    console.error('[AUTH] Demo login error:', error.message);
+    res.status(500).json({
+      success: false,
+      message: 'Demo login failed',
+    });
+  }
+});
+
 // @desc    Verify email
 // @route   POST /api/auth/verify-email
 // @access  Private
