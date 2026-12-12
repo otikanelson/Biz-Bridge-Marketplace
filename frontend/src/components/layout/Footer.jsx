@@ -1,47 +1,30 @@
 import { useNavigate } from 'react-router-dom';
-import { GitBranch } from 'lucide-react';
+import { GitBranch, Github, Linkedin } from 'lucide-react';
 import { PROJECT, TEAM, isPlaceholder } from '../../config/credits';
 
 const Footer = ({ variant = 'full' }) => {
   const navigate = useNavigate();
 
-  const getTeamMemberLink = (member) => {
-    // Prefer portfolio, fall back to GitHub
-    if (!isPlaceholder(member.links.portfolio)) {
-      return { href: member.links.portfolio, label: member.name };
-    }
-    if (!isPlaceholder(member.links.github)) {
-      return { href: member.links.github, label: member.name };
-    }
-    return null;
-  };
-
   if (variant === 'simple') {
     return (
-      <footer className="bg-black text-white py-8 mt-auto">
+      <footer className="bg-black text-white py-8 mt-auto border-t border-gray-800">
         <div className="container mx-auto px-4">
           <div className="text-center">
-            <p className="mb-4">BizBridge: an open-source project</p>
+            <p className="mb-4 text-sm text-gray-300">BizBridge · Open-source marketplace</p>
             {!isPlaceholder(PROJECT.repoUrl) && (
               <div className="mb-4">
                 <a
                   href={PROJECT.repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-red-400 hover:text-red-300 transition"
+                  className="inline-flex items-center gap-2 text-red-400 hover:text-red-300 transition text-sm"
                 >
                   <GitBranch className="w-4 h-4" />
                   View on GitHub
                 </a>
               </div>
             )}
-            <div className="mt-4 flex flex-wrap justify-center gap-4">
-              <span onClick={() => navigate('/about')} className="text-red-400 hover:text-red-300 cursor-pointer transition">About</span>
-              {!isPlaceholder(PROJECT.repoUrl) && (
-                <a href={PROJECT.repoUrl} target="_blank" rel="noopener noreferrer" className="text-red-400 hover:text-red-300 transition">GitHub</a>
-              )}
-            </div>
-            <p className="mt-4 text-gray-400 text-sm">
+            <p className="mt-4 text-gray-500 text-xs">
               © {new Date().getFullYear()} BizBridge · MIT License
             </p>
           </div>
@@ -52,68 +35,110 @@ const Footer = ({ variant = 'full' }) => {
 
   // variant === 'full' — used on public-facing marketing pages
   return (
-    <footer className="bg-black text-white py-12">
+    <footer className="bg-black text-white py-12 border-t border-gray-800">
       <div className="container mx-auto px-4">
-        {/* Main footer content */}
-        <div className="mb-8 text-center">
-          <div className="mb-6">
-            <p className="text-lg font-semibold mb-2">BizBridge: an open-source project</p>
-            {!isPlaceholder(PROJECT.repoUrl) && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+          {/* About */}
+          <div>
+            <h4 className="font-bold mb-4">About</h4>
+            <p className="text-sm text-gray-300 mb-4">
+              BizBridge is an open-source marketplace concept connecting Lagos artisans with customers seeking authentic, handcrafted services.
+            </p>
+            <button
+              onClick={() => navigate('/about')}
+              className="text-red-400 hover:text-red-300 transition text-sm font-semibold"
+            >
+              Learn more →
+            </button>
+          </div>
+
+          {/* Quick Links */}
+          <div>
+            <h4 className="font-bold mb-4">Project</h4>
+            <div className="space-y-2">
+              {!isPlaceholder(PROJECT.repoUrl) && (
+                <a
+                  href={PROJECT.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-gray-300 hover:text-red-400 transition text-sm"
+                >
+                  <Github className="w-4 h-4" />
+                  GitHub Repository
+                </a>
+              )}
               <a
-                href={PROJECT.repoUrl}
+                href="https://github.com/otikanelson/Biz-Bridge-Marketplace"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded transition"
+                className="flex items-center gap-2 text-gray-300 hover:text-red-400 transition text-sm"
               >
-                <Github className="w-4 h-4" />
-                GitHub
+                <GitBranch className="w-4 h-4" />
+                View Source
               </a>
-            )}
+            </div>
           </div>
 
-          {/* Team credits */}
-          <div className="mb-6 text-sm">
-            <p className="text-gray-300">
-              Designed & built by{' '}
-              {TEAM.map((member, idx) => {
-                const link = getTeamMemberLink(member);
-                if (link) {
-                  return (
-                    <span key={idx}>
-                      <a
-                        href={link.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-red-400 hover:text-red-300 transition"
-                      >
-                        {link.label}
-                      </a>
-                      {idx < TEAM.length - 1 ? ' and ' : ''}
-                    </span>
-                  );
-                }
-                return (
-                  <span key={idx}>
-                    {member.name}
-                    {idx < TEAM.length - 1 ? ' and ' : ''}
-                  </span>
-                );
-              })}
-            </p>
-          </div>
+          {/* Team */}
+          <div>
+            <h4 className="font-bold mb-4">Built By</h4>
+            <div className="space-y-3">
+              {/* Otika */}
+              <div className="text-sm">
+                <p className="text-gray-200 font-semibold mb-1">Otika Somto Nelson</p>
+                <div className="flex gap-2">
+                  <a
+                    href="https://www.linkedin.com/in/otika-somtochukwu-0318622b2/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-gray-400 hover:text-red-400 transition"
+                    title="LinkedIn"
+                  >
+                    <Linkedin className="w-4 h-4" />
+                  </a>
+                  <a
+                    href="https://github.com/otikanelson"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-gray-400 hover:text-red-400 transition"
+                    title="GitHub"
+                  >
+                    <Github className="w-4 h-4" />
+                  </a>
+                </div>
+              </div>
 
-          {/* Footer Links */}
-          <div className="flex flex-wrap justify-center gap-6 mb-6">
-            <span onClick={() => navigate('/about')} className="text-red-400 hover:text-red-300 cursor-pointer transition">About</span>
-            {!isPlaceholder(PROJECT.repoUrl) && (
-              <a href={PROJECT.repoUrl} target="_blank" rel="noopener noreferrer" className="text-red-400 hover:text-red-300 transition">GitHub</a>
-            )}
+              {/* Chukwemeka */}
+              <div className="text-sm">
+                <p className="text-gray-200 font-semibold mb-1">Opara Chukwemeka Victor</p>
+                <div className="flex gap-2">
+                  <a
+                    href="https://www.linkedin.com/in/vopara/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-gray-400 hover:text-red-400 transition"
+                    title="LinkedIn"
+                  >
+                    <Linkedin className="w-4 h-4" />
+                  </a>
+                  <a
+                    href="https://github.com/whitebl3ck"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-gray-400 hover:text-red-400 transition"
+                    title="GitHub"
+                  >
+                    <Github className="w-4 h-4" />
+                  </a>
+                </div>
+              </div>
+            </div>
           </div>
+        </div>
 
-          {/* Copyright */}
-          <p className="text-gray-400 text-sm">
-            © {new Date().getFullYear()} BizBridge · MIT License
-          </p>
+        {/* Bottom Footer */}
+        <div className="border-t border-gray-800 pt-8 text-center text-gray-400 text-sm">
+          <p>© {new Date().getFullYear()} BizBridge · MIT License · Open-source project</p>
         </div>
       </div>
     </footer>
