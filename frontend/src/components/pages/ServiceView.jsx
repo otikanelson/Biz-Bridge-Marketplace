@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import useScrollToTop from '../../hooks/useScrollToTop';
 import ServiceRequestForm from '../../components/forms/ServiceRequestForm';
 import AdvertContent from '../service/AdvertContent';
 import useRecentlyViewed from '../../hooks/useRecentlyViewed';
@@ -21,6 +22,7 @@ const getServiceById = async (serviceId) => {
 };
 
 function ServiceView() {
+  useScrollToTop();
   const { serviceId } = useParams();
   const navigate = useNavigate();
   const { isAuthenticated, userType, logout } = useAuth();

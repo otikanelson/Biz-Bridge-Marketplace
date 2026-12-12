@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import useScrollToTop from '../../hooks/useScrollToTop';
 import ServiceCard from '../cards/ServiceCard';
 import { searchServices, getAllServices } from '../../api/search';
 import AppHeader from '../layout/AppHeader';
 import Footer from '../layout/Footer';
 
 const ServiceSearch = () => {
+  useScrollToTop();
   const location = useLocation();
   const navigate = useNavigate();
   const { isAuthenticated, userType, logout } = useAuth();

@@ -2,10 +2,12 @@
 import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import useScrollToTop from "../../hooks/useScrollToTop";
 import SimpleHeader from '../layout/SimpleHeader';
 import Footer from '../layout/Footer';
 
 const Login = () => {
+  useScrollToTop();
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from || "/dashboard";

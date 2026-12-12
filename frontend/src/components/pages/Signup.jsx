@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import useScrollToTop from '../../hooks/useScrollToTop';
 import SimpleHeader from '../layout/SimpleHeader';
 import Footer from '../layout/Footer';
 
@@ -30,6 +31,7 @@ const LAGOS_LGAS = [
 ];
 
 const Signup = () => {
+  useScrollToTop();
   const location = useLocation();
   const navigate = useNavigate();
   

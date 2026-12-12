@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import useScrollToTop from '../../hooks/useScrollToTop';
 import ServiceCard from '../../components/cards/ServiceCard';
 import { API_URL } from '../../api/config';
 
@@ -76,6 +77,7 @@ const deleteService = async (serviceId) => {
 };
 
 const ServicesManagement = () => {
+  useScrollToTop();
   const navigate = useNavigate();
   const { userType, currentUser, logout } = useAuth();
   

@@ -1,10 +1,11 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { GitBranch } from 'lucide-react';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
 import { PROJECT, isPlaceholder } from '../../config/credits';
 
 const Footer = ({ variant = 'full' }) => {
   const navigate = useNavigate();
+  const location = useLocation();
 
   if (variant === 'simple') {
     return (
@@ -45,12 +46,14 @@ const Footer = ({ variant = 'full' }) => {
             <p className="text-sm text-gray-300 mb-4">
               BizBridge is an open-source marketplace concept connecting Lagos artisans with customers seeking authentic, handcrafted services.
             </p>
-            <button
-              onClick={() => navigate('/about')}
-              className="text-red-400 hover:text-red-300 transition text-sm font-semibold"
-            >
-              Learn more →
-            </button>
+            {location.pathname !== '/about' && (
+              <button
+                onClick={() => navigate('/about')}
+                className="text-red-400 hover:text-red-300 transition text-sm font-semibold"
+              >
+                Learn more →
+              </button>
+            )}
           </div>
 
           {/* Quick Links */}

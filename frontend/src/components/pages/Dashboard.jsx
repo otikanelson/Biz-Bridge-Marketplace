@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import useScrollToTop from "../../hooks/useScrollToTop";
 import { API_URL } from "../../api/config";
 import AppHeader from '../layout/AppHeader';
 import Footer from '../layout/Footer';
 
 const Dashboard = () => {
+  useScrollToTop();
   const { currentUser, userType, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();

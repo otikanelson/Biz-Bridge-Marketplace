@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import useScrollToTop from '../../hooks/useScrollToTop';
 import { createService, updateService, getServiceById } from '../../api/services';
 import ImageUpload from '../common/ImageUpload';
 import JobSelection from '../pages/JobSelection';
@@ -138,6 +139,7 @@ const CategoryBreakdown = ({ categories, onCategoryChange, selectedCategory }) =
 };
 
 const ServicesAdd = () => {
+  useScrollToTop();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { id } = useParams();

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import useScrollToTop from '../../hooks/useScrollToTop';
 import baskets from '../../assets/baskets.jpg';
 import ceramics from '../../assets/ceramics.jpg';
 import mosaic from '../../assets/mosaic.jpg';
@@ -24,6 +25,7 @@ const heroImage =
   'https://images.unsplash.com/photo-1736143157411-0a70fe999ecb?q=80&w=1920&auto=format&fit=crop';
 
 const HomePage = () => {
+  useScrollToTop();
   const navigate = useNavigate();
   const { isAuthenticated, userType, logout } = useAuth();
   const { recentlyViewed } = useRecentlyViewed();

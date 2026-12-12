@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import useScrollToTop from '../../hooks/useScrollToTop';
 import { getMyProfile, updateMyProfile, uploadProfileImage } from '../../api/userProfile';
 
 const ProfileEdit = () => {
+  useScrollToTop();
   const navigate = useNavigate();
   const { currentUser, logout } = useAuth();
   

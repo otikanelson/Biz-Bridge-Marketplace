@@ -3,9 +3,11 @@ import { GitBranch, Mail, Globe } from 'lucide-react';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
 import AppHeader from '../layout/AppHeader';
 import Footer from '../layout/Footer';
+import useScrollToTop from '../../hooks/useScrollToTop';
 import { PROJECT, TEAM, isPlaceholder, getInitials, POSITIONING_LINE } from '../../config/credits';
 
 const About = () => {
+  useScrollToTop();
   const getLinkIcon = (linkType) => {
     const baseClasses = 'w-6 h-6';
     switch (linkType) {
