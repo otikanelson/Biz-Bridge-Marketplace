@@ -110,7 +110,7 @@ const HomePage = () => {
           setError('Unable to load content');
         }
       } catch (err) {
-        console.error('🏠 Error loading rails:', err);
+        console.error('Error loading rails:', err);
         setError('Unable to load content');
       } finally {
         setIsLoading(false);
@@ -323,26 +323,137 @@ const HomePage = () => {
           </div>
         </section>
 
-        {/* About This Project Section */}
+        {/* About Us Section */}
         <section id="about" className="container mx-auto px-4 py-8">
-          <h2 className="text-2xl sm:text-3xl font-bold mb-6">About this project</h2>
-          <div className="bg-gray-50 p-6 sm:p-8 rounded-lg border border-gray-200 mb-6">
-            <p className="text-gray-700 leading-relaxed mb-4">
-              BizBridge is an open-source marketplace concept for Lagos artisans. It explores how flexible pricing, structured service requests and simple agreements could help independent craftspeople find and manage work. It's a working demo built in the open.
-            </p>
-            <p className="text-gray-700 leading-relaxed mb-4">
-              The platform demonstrates fixed, negotiable, and tiered pricing models; service requests and bookings with auto-generated sample agreements; detailed service portfolios; and location-based discovery by Lagos LGA.
-            </p>
-            <p className="text-gray-700 leading-relaxed">
-              Learn more about how it works, who built it, and the thinking behind the design.
-            </p>
+          <h2 className="text-2xl sm:text-3xl font-bold mb-8">About Us</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="relative border-4 border-red-400 rounded overflow-hidden group">
+              <img
+                src={baskets}
+                alt="Baskets"
+                className="w-full h-56 xs:h-64 sm:h-80 md:h-96 object-cover transition-transform duration-300 md:group-hover:scale-110"
+              />
+              <div className="md:hidden bg-black/80 text-white p-4">
+                <span className="font-bold font-sans block mb-1">Our Story</span>
+                <p className="font-sans text-sm">BizBridge was born out of a passion for craftsmanship and a vision to empower artisans. In a world where mass production often overshadows individual talent, we saw an opportunity to bring artisans into the spotlight and provide them with a platform to showcase their skills.</p>
+              </div>
+              <div className="hidden md:flex absolute inset-0 bg-black bg-opacity-70 text-white items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <div className="text-center px-4">
+                  <span className='font-bold font-sans'>Our Story</span>
+                  <p className='font-sans'>BizBridge was born out of a passion for craftsmanship and a vision to empower artisans.
+                  In a world where mass production often overshadows individual talent, we saw an opportunity to bring artisans into the spotlight and provide them with a platform to showcase their skills.
+                  Our journey began with a simple idea: to create a bridge that connects talented artisans with customers who appreciate the value of handmade, bespoke, and high-quality services.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="relative border-4 border-red-400 rounded overflow-hidden group">
+              <img
+                src={ceramics}
+                alt="Ceramics"
+                className="w-full h-56 xs:h-64 sm:h-80 md:h-96 object-cover transition-transform duration-300 md:group-hover:scale-110"
+              />
+              <div className="md:hidden bg-black/80 text-white p-4">
+                <span className="font-bold font-sans block mb-1">Our Mission</span>
+                <p className="font-sans text-sm">Our mission at BizBridge is twofold: support artisans with the tools, resources, and visibility they need to succeed, while alleviating the operational challenges that stand between them and their craft.</p>
+              </div>
+              <div className="hidden md:flex absolute inset-0 bg-black bg-opacity-70 text-white items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <div className="text-center px-4">
+                  <span className='font-bold font-sans'>Our Mission</span>
+                  <p className='font-sans'>
+                  Our mission at BizBridge is twofold.
+                  First, we aim to support and promote artisans by providing them with the tools, resources, and visibility they need to succeed.
+                   We understand the challenges that artisans face, from marketing their services to managing their business operations.
+                   BizBridge is designed to alleviate these challenges, allowing artisans to focus on what they do best – creating and perfecting their craft.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="relative border-4 border-red-400 rounded overflow-hidden group">
+              <img
+                src={mosaic}
+                alt="Mosaic"
+                className="w-full h-56 xs:h-64 sm:h-80 md:h-96 object-cover transition-transform duration-300 md:group-hover:scale-110"
+              />
+              <div className="md:hidden bg-black/80 text-white p-4">
+                <span className="font-bold font-sans block mb-1">Our Vision</span>
+                <p className="font-sans text-sm">Our vision is a thriving marketplace where artisans showcase their talents, preserving traditional crafts while embracing innovation — and where handmade work and artisanal businesses can grow.</p>
+              </div>
+              <div className="hidden md:flex absolute inset-0 bg-black bg-opacity-70 text-white items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <div className="text-center px-4">
+                  <span className='font-bold font-sans'>Our Vision</span>
+                  <p className='font-sans'>
+                  Our vision is to create a thriving marketplace where artisans can showcase their talents and connect with customers who value quality craftsmanship.
+                  We believe in preserving traditional crafts while embracing innovation and creativity.
+                  Through BizBridge, we aim to foster a community that celebrates the art of handmade and supports the growth of artisanal businesses.
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
-          <button
-            onClick={() => navigate('/about')}
-            className="bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-8 rounded-lg transition-colors inline-block"
-          >
-            Meet the team →
-          </button>
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+            <div className="border-4 border-red-400 p-6 sm:p-10 md:p-16 text-center">
+              <p className="text-sm sm:text-md font-semibold md:text-base">
+                At BizBridge, we are more than just a platform – we are a bridge to a world of possibilities. Discover the difference that dedicated craftsmanship and exceptional service can make. Welcome to BizBridge, where artisans and customers come together to create something extraordinary.
+              </p>
+            </div>
+            <div className="border-4 border-red-400 p-6 sm:p-10 md:p-16 text-center">
+              <p className="text-sm sm:text-md font-semibold md:text-base">
+                Whether you are an artisan looking to expand your reach and grow your business, or a customer in search of high-quality, reliable services, BizBridge is here to help. Join us on this exciting journey and become part of a community that celebrates craftsmanship, creativity, and excellence.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* What We Offer Section */}
+        <section id="offers" className="container mx-auto px-4 py-8">
+          <h2 className="text-2xl sm:text-3xl font-bold mb-8 text-center">What We Offer</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+            <div className="relative border-4 border-red-400 rounded overflow-hidden group">
+              <img
+                src={abstractArt}
+                alt="Abstract artwork"
+                className="w-full h-56 xs:h-64 sm:h-80 md:h-96 object-cover transition-transform duration-300 md:group-hover:scale-110"
+              />
+              <div className="md:hidden bg-black/80 text-white p-4">
+                <span className="font-bold font-sans block mb-1">For Artisans</span>
+                <p className="font-sans text-sm">Manage your business with profile creation, service listings, scheduling, and secure payments — plus marketing tools and a supportive community to grow alongside.</p>
+              </div>
+              <div className="hidden md:flex absolute inset-0 bg-black bg-opacity-70 text-white items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <div className="text-center px-4">
+                  <span className='font-bold font-sans'>For Artisans</span>
+                  <p className='font-sans'>
+                  We provide a robust set of tools to help artisans manage their business, including profile creation, service listings, appointment scheduling, and secure payment processing.
+                  Our platform also features marketing and promotional opportunities to increase visibility and attract new customers.
+                  We are committed to fostering a supportive community where artisans can connect, share knowledge, and grow together.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="relative border-4 border-red-400 rounded-md overflow-hidden group">
+              <img
+                src={pottery}
+                alt="Handcrafted pottery"
+                className="w-full h-56 xs:h-64 sm:h-80 md:h-96 object-cover transition-transform duration-300 md:group-hover:scale-110"
+              />
+              <div className="md:hidden bg-black/80 text-white p-4">
+                <span className="font-bold font-sans block mb-1">For Customers</span>
+                <p className="font-sans text-sm">An intuitive interface to find the right artisan — filter by service type, location, and reviews, and browse detailed profiles and portfolios before you hire.</p>
+              </div>
+              <div className="hidden md:flex absolute inset-0 bg-black bg-opacity-70 text-white items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <div className="text-center px-4">
+                  <span className='font-bold font-sans'>For Customers</span>
+                  <p className='font-sans'>
+                  We offer an intuitive and user-friendly interface that makes it easy to find and connect with the right artisan for your needs.
+                  Our search and filtering options allow you to browse by service type, location, and customer reviews. We also provide detailed profiles and portfolios so you can make informed decisions.
+                  With BizBridge, you can trust that you are hiring skilled professionals who are passionate about their craft.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
 
         {/* Call to Action Section */}
@@ -440,8 +551,8 @@ const HomePage = () => {
                     </svg>
                   </div>
                   <div className="text-left">
-                    <h4 className="font-semibold text-lg">Your Pricing Models</h4>
-                    <p className="text-gray-300">Choose fixed rates, negotiable pricing, or tiered pricing based on what fits your work</p>
+                    <h4 className="font-semibold text-lg">Fair Pricing Control</h4>
+                    <p className="text-gray-300">Set your own prices and keep most of your earnings</p>
                   </div>
                 </div>
                 <div className="flex items-start space-x-3">
