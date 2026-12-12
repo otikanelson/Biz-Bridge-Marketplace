@@ -13,7 +13,7 @@ const Login = () => {
   const from = location.state?.from || "/dashboard";
 
   // Get auth context
-  const { isAuthenticated, login, authError, loading } = useAuth();
+  const { isAuthenticated, login, authError, loading, demoLoginEnabled, demoLogin } = useAuth();
 
   // Form state
   const [formData, setFormData] = useState({
@@ -120,6 +120,28 @@ const Login = () => {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Demo login block (Spec 4) */}
+            {demoLoginEnabled && (
+              <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg mb-6">
+                <p className="text-sm text-gray-700 mb-3 font-semibold">Just looking around?</p>
+                <button
+                  type="button"
+                  onClick={demoLogin}
+                  disabled={loading}
+                  className="w-full bg-blue-500 hover:bg-blue-600 disabled:bg-blue-300 text-white font-bold py-2 px-4 rounded transition"
+                >
+                  {loading ? 'Loading...' : 'Try as a customer'}
+                </button>
+              </div>
+            )}
+
+            {/* Demo account rejection error (Spec 4) */}
+            {authError && authError.includes('DEMO_ACCOUNT') && (
+              <div className="bg-red-50 border border-red-200 p-3 rounded-lg mb-4 text-sm text-red-900">
+                {authError}
+              </div>
+            )}
+
             <div className="w-196 bg-gradient-to-r from-red-50 to-white p-6 rounded-lg mb-6">
               <h2 className="text-2xl font-semibold mb-4 text-center text-gray-800">
                 Welcome Back

@@ -15,9 +15,9 @@ export const PROJECT = {
 
 export const TEAM = [
   {
-    name: 'Otika Somto Nelson',
-    role: 'Full-stack Developer',
-    bio: 'Full-stack developer building scalable web applications with modern tech stacks. Focused on creating intuitive user experiences and robust backend systems.',
+    name: 'Opara Chukwemeka Victor',
+    role: 'Backend Specialist',
+    bio: 'Full-stack developer passionate about solving real-world problems through technology. Focused on creating intuitive user experiences and robust backend systems.',
     avatar: 'https://media.licdn.com/dms/image/v2/D4D03AQGSd-O2NGRsAg/profile-displayphoto-scale_400_400/B4DZiEs0ciHsAg-/0/1754573000427?e=1798675200&v=beta&t=kccQdmjIHbHbaDO4pRH01jXBBstfUHzpvTPJhkYehPM',
     links: {
       github: 'https://github.com/otikanelson',
@@ -27,9 +27,9 @@ export const TEAM = [
     },
   },
   {
-    name: 'Opara Chukwemeka Victor',
-    role: 'Full-stack Developer',
-    bio: 'Full-stack developer passionate about solving real-world problems through technology. Experienced in building feature-rich applications with clean, maintainable code.',
+    name: 'Otika Somto Nelson',
+    role: 'Mobile Developer',
+    bio: 'Full-stack developer building scalable mobile applications with modern tech stacks. Experienced in building feature-rich applications with clean, maintainable code.',
     avatar: 'https://media.licdn.com/dms/image/v2/D4E03AQFZv7eiFmkxog/profile-displayphoto-scale_400_400/B4EZ3VjNSjIcAg-/0/1777404283172?e=1798675200&v=beta&t=Hze6wBZdE8Beo93YQa3Ev3u7LqMUJFB-1CJTSpELgX8',
     links: {
       github: 'https://github.com/whitebl3ck',

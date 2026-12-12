@@ -27,7 +27,7 @@ const heroImage =
 const HomePage = () => {
   useScrollToTop();
   const navigate = useNavigate();
-  const { isAuthenticated, userType, logout } = useAuth();
+  const { isAuthenticated, userType, logout, isDemo, demoLoginEnabled, demoLogin, loading } = useAuth();
   const { recentlyViewed } = useRecentlyViewed();
 
   const [railsData, setRailsData] = useState(null);
@@ -531,6 +531,21 @@ const HomePage = () => {
               >
                 Start Shopping Now
               </button>
+              {/* Demo login button (Spec 4) */}
+              {demoLoginEnabled && (
+                <button
+                  onClick={demoLogin}
+                  disabled={loading}
+                  className="bg-white text-black hover:bg-gray-100 font-bold py-3 px-8 rounded-lg transition-colors w-full sm:w-auto mt-3 flex items-center justify-center gap-2"
+                >
+                  {loading ? 'Loading...' : (
+                    <>
+                      <span>Try as a customer</span>
+                      <span className="text-xs text-gray-500">(shared demo)</span>
+                    </>
+                  )}
+                </button>
+              )}
             </div>
 
             {/* For Artisans */}

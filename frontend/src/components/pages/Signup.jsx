@@ -36,7 +36,7 @@ const Signup = () => {
   const navigate = useNavigate();
   
   // ✅ Fixed: Use the correct function names from AuthContext
-  const { isAuthenticated, registerNewCustomer, registerNewArtisan, authError, loading } = useAuth();
+  const { isAuthenticated, registerNewCustomer, registerNewArtisan, authError, loading, demoLoginEnabled, demoLogin } = useAuth();
   
   // Determine signup type from URL params
   const [userType, setUserType] = useState(() => {
@@ -706,6 +706,23 @@ const Signup = () => {
                   <div className="text-center mt-4">
                     <p className="text-sm text-gray-600">
                       Already have an account? <Link to="/login" className="text-red-500 hover:underline">Log in</Link>
+                    </p>
+                  </div>
+
+                  {/* Demo login alternative (Spec 4) */}
+                  <div className="text-center mt-4">
+                    <p className="text-sm text-gray-600">
+                      Rather not sign up?{' '}
+                      {demoLoginEnabled && (
+                        <button
+                          type="button"
+                          onClick={demoLogin}
+                          disabled={loading}
+                          className="text-red-500 hover:text-red-600 font-semibold disabled:text-red-300"
+                        >
+                          {loading ? 'Loading...' : 'Try the demo customer account'}
+                        </button>
+                      )}
                     </p>
                   </div>
                 </form>
