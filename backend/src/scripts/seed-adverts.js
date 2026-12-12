@@ -1,4 +1,4 @@
-// seed-adverts.js - Populate richContent for all existing services
+// seed-adverts.js - Populate richContent for specific services
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import { v4 as uuidv4 } from 'uuid';
@@ -17,14 +17,31 @@ dotenv.config();
 // Parse command line arguments
 const args = process.argv.slice(2);
 const isDryRun = args.includes('--dry-run');
-const isForce = args.includes('--force');
+
+// Extract service IDs from --service arguments
+const serviceIds = [];
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '--service' && i + 1 < args.length) {
+    serviceIds.push(args[++i]);
+  }
+}
+
+// Validate that at least one service ID is provided
+if (serviceIds.length === 0) {
+  console.log('❌ Error: At least one --service <id> argument is required');
+  console.log('\nUsage:');
+  console.log('  npm run seed:adverts -- --service <id1> --service <id2> ...');
+  console.log('\nExample:');
+  console.log('  npm run seed:adverts -- --service 507f1f77bcf86cd799439011');
+  process.exit(1);
+}
 
 // ========== DATABASE CONNECTION ==========
 const connectDB = async () => {
   try {
     // Use MONGODB_URI or MONGO_URI from environment only - NO hardcoded credentials
     const mongoUri = process.env.MONGODB_URI || process.env.MONGO_URI;
-    
+
     if (!mongoUri) {
       throw new Error('❌ MONGODB_URI or MONGO_URI environment variable is not set');
     }
@@ -65,7 +82,7 @@ async function getValidImage(images, serviceId) {
       return url;
     }
   }
-  
+
   // Fallback to first image if all validation fails
   console.warn(`⚠️ All images failed validation for service ${serviceId}, using first image as fallback`);
   return images[0];
@@ -75,11 +92,11 @@ async function getValidImage(images, serviceId) {
 async function generateAdvertContent(service) {
   const serviceId = service._id.toString();
   const category = service.category;
-  
+
   // Get images for this category
   const categoryImages = CATEGORY_IMAGES[category] || CATEGORY_IMAGES['Other'];
   const mainImage = await getValidImage([categoryImages[0]], serviceId);
-  
+
   // Get additional images for gallery
   const galleryImages = await Promise.all(
     getCategoryImages(category, serviceId, 3).map(url => getValidImage([url], serviceId))
@@ -109,7 +126,7 @@ async function generateAdvertContent(service) {
         alt: `${service.title} showcase`
       }
     },
-    
+
     // 2. Heading
     {
       id: uuidv4(),
@@ -120,7 +137,7 @@ async function generateAdvertContent(service) {
         subtitle: subtitle
       }
     },
-    
+
     // 3. Feature Strip
     {
       id: uuidv4(),
@@ -130,7 +147,7 @@ async function generateAdvertContent(service) {
         items: features
       }
     },
-    
+
     // 4. Image + Text (left)
     {
       id: uuidv4(),
@@ -144,7 +161,7 @@ async function generateAdvertContent(service) {
         imagePosition: 'left'
       }
     },
-    
+
     // 5. Image + Text (right)
     {
       id: uuidv4(),
@@ -187,8 +204,7 @@ async function generateAdvertContent(service) {
 // ========== BATCH PROCESSING ==========
 async function processServices() {
   console.log('\n🚀 Starting service advert seeding...\n');
-  console.log(`Mode: ${isDryRun ? 'DRY RUN' : 'LIVE'}`);
-  console.log(`Force: ${isForce ? 'YES' : 'NO'}\n`);
+  console.log(`Mode: ${isDryRun ? 'DRY RUN' : 'LIVE'}\n`);
 
   const stats = {
     total: 0,
@@ -198,46 +214,32 @@ async function processServices() {
   };
 
   try {
-    // Build query
-    const query = isForce 
-      ? {} 
-      : {
-          $or: [
-            { 'richContent.blocks': { $exists: false } },
-            { 'richContent.blocks': { $size: 0 } }
-          ]
-        };
+    // Build query to find only specified services
+    const query = { _id: { $in: serviceIds } };
 
     // Get services
     const services = await Service.find(query);
     stats.total = services.length;
 
-    console.log(`📊 Found ${stats.total} services to process\n`);
-
-    if (stats.total === 0) {
-      console.log('✅ No services need advert content');
+    if (services.length === 0) {
+      console.log('⚠️ No services found with the provided IDs');
       return stats;
     }
+
+    console.log(`📊 Found ${stats.total} services to process\n`);
 
     // Process in batches
     const batchSize = 10;
     for (let i = 0; i < services.length; i += batchSize) {
       const batch = services.slice(i, i + batchSize);
-      
+
       console.log(`\n📦 Processing batch ${Math.floor(i / batchSize) + 1}/${Math.ceil(services.length / batchSize)}...`);
 
       for (const service of batch) {
         try {
-          // Check if should skip
-          if (!isForce && service.richContent?.blocks?.length > 0) {
-            console.log(`  ⏭️  Skipped: ${service.title} (already has content)`);
-            stats.skipped++;
-            continue;
-          }
-
           // Generate content
           console.log(`  🔄 Processing: ${service.title} (${service.category})`);
-          
+
           const advertContent = await generateAdvertContent(service);
 
           if (isDryRun) {
@@ -268,7 +270,7 @@ async function processServices() {
 async function main() {
   try {
     await connectDB();
-    
+
     const stats = await processServices();
 
     // Print summary

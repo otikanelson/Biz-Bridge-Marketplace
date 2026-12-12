@@ -20,13 +20,6 @@ import profileRoutes from './src/routes/profileRoutes.js';
 import serviceRequestRoutes from './src/routes/serviceRequestRoutes.js';
 import bookingRoutes from './src/routes/bookingRoutes.js';
 
-// Only load seed routes in non-production environments
-let seedRoutes;
-if (process.env.NODE_ENV !== 'production') {
-  const seedModule = await import('./src/routes/seedRoutes.js');
-  seedRoutes = seedModule.default;
-}
-
 const app = express();
 
 // MongoDB Connection Function
@@ -53,21 +46,21 @@ const corsOptions = {
   origin: (origin, callback) => {
     // Allow requests with no origin (mobile apps, Postman, etc.)
     if (!origin) return callback(null, true);
-    
+
     // Allow localhost and local network
     if (origin.includes('localhost') || origin.includes('192.168.') || origin.includes('10.0.') || origin.includes('172.')) {
       return callback(null, true);
     }
-    
+
     // Allow Vercel deployments
     if (origin.includes('vercel.app')) {
       return callback(null, true);
     }
-    
+
     // Allow specific frontend URL from env
     const allowed = [process.env.FRONTEND_URL].filter(Boolean);
     if (allowed.includes(origin)) return callback(null, true);
-    
+
     callback(new Error('Not allowed by CORS'));
   },
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
@@ -113,28 +106,15 @@ app.use('/api/profiles', profileRoutes);
 app.use('/api/service-requests', serviceRequestRoutes);
 app.use('/api/bookings', bookingRoutes);
 
-// Only register seed routes in non-production
-if (seedRoutes) {
-  app.use('/api/seed', seedRoutes);
-  console.log('ℹ️ Seed routes enabled (non-production)');
-}
-
 // Health check route
 app.get('/api/health', (req, res) => {
-  res.json({ 
+  res.json({
     success: true,
-    message: 'BizBridge API is running!',
-    database: mongoose.connection.readyState === 1 ? 'Connected' : 'Disconnected',
+    name: 'BizBridge API',
+    status: 'active',
+    version: '2.0.0',
     timestamp: new Date().toISOString(),
-    features: {
-      authentication: true,
-      services: true,
-      userProfiles: true,
-      serviceRequests: true,  // ✅ NEW
-      bookingSystem: true,    // ✅ ENHANCED
-      featuredArtisans: true,
-      serviceSearch: true
-    }
+    database: mongoose.connection.readyState === 1 ? 'Connected' : 'Disconnected'
   });
 });
 
@@ -143,7 +123,7 @@ app.get('/api/test-db', async (req, res) => {
   try {
     const dbState = mongoose.connection.readyState;
     const states = ['disconnected', 'connected', 'connecting', 'disconnecting'];
-    
+
     res.json({
       success: true,
       database: {
@@ -165,21 +145,10 @@ app.get('/api/test-db', async (req, res) => {
 // Default route
 app.get('/', (req, res) => {
   res.json({
-    message: 'Welcome to BizBridge API',
-    version: '2.0.0',
+    name: 'BizBridge API',
     status: 'active',
-    features: {
-      authentication: true,
-      services: true,
-      userProfiles: true,
-      serviceRequests: true,    // ✅ NEW: Service request system
-      enhancedBookings: true,   // ✅ ENHANCED: Full booking lifecycle
-      messaging: true,          // ✅ NEW: In-app messaging
-      reviews: true,            // ✅ NEW: Dual review system
-      milestones: true,         // ✅ NEW: Project milestones
-      analytics: true,          // ✅ NEW: Booking analytics
-      featuredArtisans: true
-    },
+    version: '2.0.0',
+    timestamp: new Date().toISOString(),
     endpoints: {
       serviceRequests: '/api/service-requests',
       bookings: '/api/bookings',
@@ -202,7 +171,7 @@ app.use('*', (req, res) => {
 // Global error handling middleware
 app.use((err, req, res, next) => {
   console.error('❌ Global Error Handler:', err.stack);
-  
+
   res.status(err.status || 500).json({
     success: false,
     message: err.message || 'Something went wrong!',

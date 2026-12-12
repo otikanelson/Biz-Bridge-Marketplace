@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 
 // Import components
@@ -12,10 +12,7 @@ import ServiceView from './components/pages/ServiceView';
 import ServiceSearch from './components/pages/ServiceSearch';
 import ServicesAdd from './components/pages/ServicesAdd';
 import ServicesManagement from './components/pages/ServicesManagement';
-import ContactUs from './components/pages/ContactUs';
-import PrivacyPolicy from './components/pages/PrivacyPolicy';
-import FAQ from './components/pages/FAQ';
-import TermsOfService from './components/pages/TermsOfService';
+import About from './components/pages/About';
 import Unauthorized from './components/pages/Unauthorized';
 import ServiceRequestInbox from './components/pages/ServiceRequestInbox';
 import CustomerRequestHistory from './components/pages/CustomerRequestHistory';
@@ -38,11 +35,14 @@ function App() {
             <Route path="/services" element={<ServiceSearch />} />
             <Route path="/services/:serviceId" element={<ServiceView />} />
             
-            {/* Legal/Info Pages */}
-            <Route path="/contact" element={<ContactUs />} />
-            <Route path="/privacy" element={<PrivacyPolicy />} />
-            <Route path="/terms" element={<TermsOfService />} />
-            <Route path="/faq" element={<FAQ />} />
+            {/* About Page */}
+            <Route path="/about" element={<About />} />
+            
+            {/* Redirects for old legal/info pages */}
+            <Route path="/contact" element={<Navigate to="/about" replace />} />
+            <Route path="/privacy" element={<Navigate to="/about" replace />} />
+            <Route path="/terms" element={<Navigate to="/about" replace />} />
+            <Route path="/faq" element={<Navigate to="/about" replace />} />
             <Route path="/unauthorized" element={<Unauthorized />} />
             
             {/* Service Request Pages */}

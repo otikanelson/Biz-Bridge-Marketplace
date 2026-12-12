@@ -1,53 +1,50 @@
-# BizBridge 🎨
+# BizBridge
 
-> Connecting skilled Nigerian artisans with quality-conscious customers through a modern digital marketplace.
+> BizBridge is an open-source marketplace concept for Lagos artisans. It explores how flexible pricing, structured service requests and simple agreements could help independent craftspeople find and manage work. It's a working demo built in the open.
 
-## 🌟 Overview
+## Overview
 
-BizBridge is a comprehensive marketplace platform that bridges the gap between talented Nigerian artisans and customers seeking authentic, handcrafted products and services. The platform empowers local craftspeople to showcase their skills while providing customers with easy access to unique, high-quality artisanal services.
+The platform demonstrates fixed, negotiable, and tiered pricing models; service requests and bookings with auto-generated sample agreements; detailed service portfolios; and location-based discovery by Lagos LGA. This is a working prototype you can read, run, and build on.
 
-### ✨ Key Features
+## Key Features
 
-- 🎯 **Multi-Role Platform**: Separate interfaces for customers, artisans, and administrators
-- 🔍 **Advanced Search**: Find services by category, location, price, and more
-- 📱 **Responsive Design**: Seamless experience across desktop and mobile devices
-- 📅 **Booking System**: Streamlined service booking with date/time selection
-- 🎨 **26+ Craft Categories**: From woodworking to traditional textile arts
-- 📍 **Lagos-Focused**: Detailed LGA and locality mapping for precise service location
-- 🔐 **Secure Authentication**: JWT-based authentication with role-based access control
+- **Multiple pricing models**: Fixed rates, negotiable pricing, tiered by category
+- **Service requests & bookings**: Customers describe needs; artisans bid or negotiate terms
+- **Sample agreements**: Auto-generated templates for scope, price, timeline
+- **Portfolios**: Artisans showcase detailed work
+- **Lagos location mapping**: Services tagged by LGA and locality
+- **26+ craft categories**: From woodworking to traditional textile arts
+- **Role-based access**: Customer and artisan interfaces
 
-## 🛠 Tech Stack
+## Tech Stack
 
-### Frontend
-- React 18+ | Vite | TailwindCSS | React Router | Axios
+**Frontend**: React 19 | Vite | TailwindCSS | React Router | Axios
 
-### Backend
-- Node.js | Express.js | MongoDB | Mongoose | JWT | Multer | Bcrypt
+**Backend**: Node.js | Express.js | MongoDB | Mongoose | JWT | Multer | Bcrypt
 
-## 📋 Prerequisites
+## Getting Started
 
-- [Node.js](https://nodejs.org/) (v18+)
-- [MongoDB](https://www.mongodb.com/) (v5+)
-- Git, npm or yarn
+### Prerequisites
 
-## 🚀 Quick Start
+- Node.js (v18+)
+- MongoDB (v5+)
 
-### 1. Clone and Install
+### Installation
 
 ```bash
 git clone https://github.com/otikanelson/Biz-Bridge-Marketplace.git
 cd Biz-Bridge-Marketplace
 
-# Install backend dependencies
+# Backend
 cd backend && npm install
 
-# Install frontend dependencies
+# Frontend
 cd ../frontend && npm install
 ```
 
-### 2. Environment Setup
+### Environment Setup
 
-**Backend (.env):**
+**Backend** (`.env`):
 ```env
 PORT=5000
 NODE_ENV=development
@@ -57,30 +54,67 @@ FRONTEND_URL=http://localhost:5174
 MAX_FILE_SIZE=5000000
 ```
 
-**Frontend (.env):**
+**Frontend** (`.env`):
 ```env
 VITE_API_BASE_URL=http://localhost:5000/api
 VITE_APP_ENV=development
-VITE_ENABLE_LOGGING=true
 ```
 
-### 3. Start Development Servers
+### Running Locally
 
-**Backend:**
 ```bash
-cd backend
-npm run dev
-```
+# Backend
+cd backend && npm run dev
 
-**Frontend:**
-```bash
-cd frontend
-npm run dev
+# Frontend (in another terminal)
+cd frontend && npm run dev
 ```
 
 Visit http://localhost:5174
 
-## 📁 Project Structure
+## Available Scripts
+
+**Backend**
+- `npm run dev` — Development with nodemon
+- `npm start` — Production server
+- `npm run data:purge` — Purge seed data (see "Cleaning demo data" below)
+- `npm run seed:adverts` — Seed adverts for specific services
+- `npm test` — Run tests
+- `npm run migrate` — Run database migrations
+
+**Frontend**
+- `npm run dev` — Development server
+- `npm run build` — Production build
+- `npm run preview` — Preview production build
+
+## Cleaning demo data
+
+The database may contain demo accounts and services from seed scripts. To view and remove them:
+
+```bash
+# List every user, with [seed] markers
+node backend/src/scripts/purge-seed-data.js --list
+
+# Dry run: show what would be deleted
+node backend/src/scripts/purge-seed-data.js
+
+# Add extra targets beyond the known seed list
+node backend/src/scripts/purge-seed-data.js --email test@example.com
+
+# Actually delete (requires explicit confirmation)
+node backend/src/scripts/purge-seed-data.js --confirm
+```
+
+The purge script:
+- Never deletes by "everything except" logic — only explicit, listed ids
+- Cascades safely: deletes users → their services → associated requests → associated bookings
+- Cleans references on real users (removes deleted items from their arrays)
+- Clears auto-generated adverts on remaining services
+- Uses MongoDB transactions when available for safety
+
+Do not delete seed accounts if you plan to demonstrate the app. See `.kiro/steering/content-honesty.md` for how demo data should be labeled.
+
+## Project Structure
 
 ```
 Biz-Bridge-Marketplace/
@@ -89,100 +123,59 @@ Biz-Bridge-Marketplace/
 │   │   ├── controllers/
 │   │   ├── models/
 │   │   ├── routes/
-│   │   └── middleware/
-│   └── uploads/       # File storage
+│   │   └── scripts/    # Maintenance scripts (purge, seed)
+│   │   └── utils/
 ├── frontend/          # React/Vite app
 │   ├── src/
-│   │   ├── api/       # API services
+│   │   ├── api/
 │   │   ├── components/
-│   │   ├── config/    # Centralized configs
-│   │   ├── context/
+│   │   ├── config/
+│   │   ├── pages/
 │   │   └── utils/
-├── docs/              # Documentation
-└── README.md
+└── docs/              # Documentation
 ```
 
-## 🔧 Available Scripts
+## API Overview
 
-### Backend
-```bash
-npm run dev          # Development server with nodemon
-npm start            # Production server
-npm run seed         # Seed database
-```
+**Auth**
+- `POST /api/auth/register/customer` — Register as customer
+- `POST /api/auth/register/artisan` — Register as artisan
+- `POST /api/auth/login` — Login
+- `GET /api/auth/me` — Get current user
 
-### Frontend
-```bash
-npm run dev          # Development server
-npm run build        # Production build
-npm run preview      # Preview production build
-```
+**Services**
+- `GET /api/services` — List services
+- `POST /api/services` — Create service (artisan)
+- `GET /api/services/:id` — Get service details
 
-## 🎯 API Overview
+**Bookings**
+- `GET /api/bookings` — Get user's bookings
+- `POST /api/bookings` — Create booking
 
-### Authentication
-- `POST /api/auth/register/customer` - Register customer
-- `POST /api/auth/register/artisan` - Register artisan
-- `POST /api/auth/login` - Login
-- `GET /api/auth/me` - Get current user
+See [docs/Documentation.md](docs/Documentation.md) for full reference.
 
-### Services
-- `GET /api/services` - List services
-- `POST /api/services` - Create service (artisan)
-- `GET /api/services/:id` - Get service details
-- `PUT /api/services/:id` - Update service (artisan)
-- `DELETE /api/services/:id` - Delete service (artisan)
+## Deployment
 
-### Users
-- `GET /api/users/featured` - Get featured artisans
-- `GET /api/users/:userId` - Get user profile
+[docs/Deployment-Guide.md](docs/Deployment-Guide.md) covers deployment to production.
 
-See [docs/Documentation.md](docs/Documentation.md) for complete API reference.
-
-## 🚀 Deployment
-
-See [docs/Deployment-Guide.md](docs/Deployment-Guide.md) for detailed deployment instructions.
-
-**Live Sites:**
+**Current deployments**:
 - Frontend: https://biz-bridge-marketplace.vercel.app
 - Backend: https://biz-bridge-marketplacebackend.vercel.app
 
-## 📚 Documentation
+## Demo & Data Notice
 
-- **[Deployment Guide](docs/Deployment-Guide.md)** - Deploy to production
-- **[File Structure](docs/File-Structure.md)** - Project organization
-- **[API Documentation](docs/Documentation.md)** - Complete API reference
-- **[Feature Roadmap](docs/Feature-Plan.md)** - Planned features
+- **This is a demo.** BizBridge does not process payments, handle money, or provide insurance.
+- **Sample data**: The database may be reset at any time.
+- **Don't enter real personal information** — it's a working prototype.
+- Generated agreements are templates, not legal documents.
 
-## 🎨 User Roles
+## Credits
 
-### 👤 Customer
-Browse services, book artisans, manage bookings, save favorites
+Built by {{DEV_NAME}} and {{CODEV_NAME}}.
 
-### 🎨 Artisan
-Create services, manage bookings, update profile, upload portfolio
+See [About](https://biz-bridge-marketplace.vercel.app/about) for more information.
 
-### 👑 Admin
-Manage featured artisans, view analytics, moderate content
+## License
 
-## 🤝 Contributing
+MIT — see [LICENSE](LICENSE) for details.
 
-Contributions welcome! Please:
-1. Fork the repository
-2. Create feature branch: `git checkout -b feature/amazing-feature`
-3. Commit changes: `git commit -m 'Add amazing feature'`
-4. Push to branch: `git push origin feature/amazing-feature`
-5. Open a Pull Request
-
-## 📄 License
-
-MIT License - see [LICENSE](LICENSE) file for details
-
-## 📞 Support
-
-- **Issues**: [GitHub Issues](https://github.com/otikanelson/Biz-Bridge-Marketplace/issues)
-- **Email**: support@bizbridge.com
-
----
-
-**Made with ❤️ for Nigerian artisans** 🇳🇬
