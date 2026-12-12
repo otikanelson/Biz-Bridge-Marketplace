@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
-import { GitBranch, Code2, ExternalLink } from 'lucide-react';
-import { PROJECT, TEAM, isPlaceholder } from '../../config/credits';
+import { GitBranch } from 'lucide-react';
+import { PROJECT, isPlaceholder } from '../../config/credits';
 
 const Footer = ({ variant = 'full' }) => {
   const navigate = useNavigate();
@@ -37,7 +37,7 @@ const Footer = ({ variant = 'full' }) => {
   return (
     <footer className="bg-black text-white py-12 border-t border-gray-800">
       <div className="container mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
           {/* About */}
           <div>
             <h4 className="font-bold mb-4">About</h4>
@@ -63,7 +63,7 @@ const Footer = ({ variant = 'full' }) => {
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 text-gray-300 hover:text-red-400 transition text-sm"
                 >
-                  <Code2 className="w-4 h-4" />
+                  <GitBranch className="w-4 h-4" />
                   GitHub Repository
                 </a>
               )}
@@ -76,62 +76,6 @@ const Footer = ({ variant = 'full' }) => {
                 <GitBranch className="w-4 h-4" />
                 View Source
               </a>
-            </div>
-          </div>
-
-          {/* Team */}
-          <div>
-            <h4 className="font-bold mb-4">Built By</h4>
-            <div className="space-y-3">
-              {/* Otika */}
-              <div className="text-sm">
-                <p className="text-gray-200 font-semibold mb-1">Otika Somto Nelson</p>
-                <div className="flex gap-2">
-                  <a
-                    href="https://www.linkedin.com/in/otika-somtochukwu-0318622b2/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-gray-400 hover:text-red-400 transition"
-                    title="LinkedIn"
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                  </a>
-                  <a
-                    href="https://github.com/otikanelson"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-gray-400 hover:text-red-400 transition"
-                    title="GitHub"
-                  >
-                    <Code2 className="w-4 h-4" />
-                  </a>
-                </div>
-              </div>
-
-              {/* Chukwemeka */}
-              <div className="text-sm">
-                <p className="text-gray-200 font-semibold mb-1">Opara Chukwemeka Victor</p>
-                <div className="flex gap-2">
-                  <a
-                    href="https://www.linkedin.com/in/vopara/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-gray-400 hover:text-red-400 transition"
-                    title="LinkedIn"
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                  </a>
-                  <a
-                    href="https://github.com/whitebl3ck"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-gray-400 hover:text-red-400 transition"
-                    title="GitHub"
-                  >
-                    <Code2 className="w-4 h-4" />
-                  </a>
-                </div>
-              </div>
             </div>
           </div>
         </div>

@@ -1,17 +1,18 @@
 import React from 'react';
-import { GitBranch, Mail, Globe, ExternalLink } from 'lucide-react';
+import { GitBranch, Mail, Globe } from 'lucide-react';
+import { FaGithub, FaLinkedin } from 'react-icons/fa';
 import AppHeader from '../layout/AppHeader';
 import Footer from '../layout/Footer';
 import { PROJECT, TEAM, isPlaceholder, getInitials, POSITIONING_LINE } from '../../config/credits';
 
 const About = () => {
   const getLinkIcon = (linkType) => {
-    const baseClasses = 'w-4 h-4';
+    const baseClasses = 'w-6 h-6';
     switch (linkType) {
       case 'github':
-        return <GitBranch className={baseClasses} />;
+        return <FaGithub className={baseClasses} />;
       case 'linkedin':
-        return <ExternalLink className={baseClasses} />;
+        return <FaLinkedin className={baseClasses} />;
       case 'portfolio':
         return <Globe className={baseClasses} />;
       case 'email':
