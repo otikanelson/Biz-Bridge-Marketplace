@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { GitBranch, Code2, Linkedin } from 'lucide-react';
+import { GitBranch, Code2, ExternalLink } from 'lucide-react';
 import { PROJECT, TEAM, isPlaceholder } from '../../config/credits';
 
 const Footer = ({ variant = 'full' }) => {
@@ -94,7 +94,7 @@ const Footer = ({ variant = 'full' }) => {
                     className="text-gray-400 hover:text-red-400 transition"
                     title="LinkedIn"
                   >
-                    <Linkedin className="w-4 h-4" />
+                    <ExternalLink className="w-4 h-4" />
                   </a>
                   <a
                     href="https://github.com/otikanelson"
@@ -119,7 +119,7 @@ const Footer = ({ variant = 'full' }) => {
                     className="text-gray-400 hover:text-red-400 transition"
                     title="LinkedIn"
                   >
-                    <Linkedin className="w-4 h-4" />
+                    <ExternalLink className="w-4 h-4" />
                   </a>
                   <a
                     href="https://github.com/whitebl3ck"
