@@ -20,10 +20,10 @@ export const TEAM = [
     bio: 'Full-stack developer passionate about solving real-world problems through technology. Focused on creating intuitive user experiences and robust backend systems.',
     avatar: 'https://media.licdn.com/dms/image/v2/D4D03AQGSd-O2NGRsAg/profile-displayphoto-scale_400_400/B4DZiEs0ciHsAg-/0/1754573000427?e=1798675200&v=beta&t=kccQdmjIHbHbaDO4pRH01jXBBstfUHzpvTPJhkYehPM',
     links: {
-      github: 'https://github.com/otikanelson',
-      linkedin: 'https://www.linkedin.com/in/otika-somtochukwu-0318622b2/',
-      portfolio: 'https://nelsonotika.vercel.app/',
-      email: '{{DEV_EMAIL}}',
+      github: 'https://github.com/whitebl3ck',
+      linkedin: 'https://www.linkedin.com/in/vopara/',
+      portfolio: '{{CODEV_PORTFOLIO}}',
+      email: '{{CODEV_EMAIL}}',
     },
   },
   {
@@ -32,10 +32,10 @@ export const TEAM = [
     bio: 'Full-stack developer building scalable mobile applications with modern tech stacks. Experienced in building feature-rich applications with clean, maintainable code.',
     avatar: 'https://media.licdn.com/dms/image/v2/D4E03AQFZv7eiFmkxog/profile-displayphoto-scale_400_400/B4EZ3VjNSjIcAg-/0/1777404283172?e=1798675200&v=beta&t=Hze6wBZdE8Beo93YQa3Ev3u7LqMUJFB-1CJTSpELgX8',
     links: {
-      github: 'https://github.com/whitebl3ck',
-      linkedin: 'https://www.linkedin.com/in/vopara/',
-      portfolio: '{{CODEV_PORTFOLIO}}',
-      email: '{{CODEV_EMAIL}}',
+      github: 'https://github.com/otikanelson',
+      linkedin: 'https://www.linkedin.com/in/otika-somtochukwu-0318622b2/',
+      portfolio: 'https://nelsonotika.vercel.app/',
+      email: '{{DEV_EMAIL}}',
     },
   },
 ];
