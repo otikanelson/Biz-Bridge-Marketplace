@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { GitBranch } from 'lucide-react';
+import { FaGithub, FaLinkedin } from 'react-icons/fa';
 import { PROJECT, isPlaceholder } from '../../config/credits';
 
 const Footer = ({ variant = 'full' }) => {
@@ -37,7 +38,7 @@ const Footer = ({ variant = 'full' }) => {
   return (
     <footer className="bg-black text-white py-12 border-t border-gray-800">
       <div className="container mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
           {/* About */}
           <div>
             <h4 className="font-bold mb-4">About</h4>
@@ -76,6 +77,62 @@ const Footer = ({ variant = 'full' }) => {
                 <GitBranch className="w-4 h-4" />
                 View Source
               </a>
+            </div>
+          </div>
+
+          {/* Built By */}
+          <div>
+            <h4 className="font-bold mb-4">Built By</h4>
+            <div className="space-y-3">
+              {/* Otika */}
+              <div className="text-sm">
+                <p className="text-gray-200 font-semibold mb-2">Otika Somto Nelson</p>
+                <div className="flex gap-3">
+                  <a
+                    href="https://www.linkedin.com/in/otika-somtochukwu-0318622b2/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-gray-400 hover:text-blue-400 transition"
+                    title="LinkedIn"
+                  >
+                    <FaLinkedin className="w-5 h-5" />
+                  </a>
+                  <a
+                    href="https://github.com/otikanelson"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-gray-400 hover:text-gray-200 transition"
+                    title="GitHub"
+                  >
+                    <FaGithub className="w-5 h-5" />
+                  </a>
+                </div>
+              </div>
+
+              {/* Chukwemeka */}
+              <div className="text-sm">
+                <p className="text-gray-200 font-semibold mb-2">Opara Chukwemeka Victor</p>
+                <div className="flex gap-3">
+                  <a
+                    href="https://www.linkedin.com/in/vopara/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-gray-400 hover:text-blue-400 transition"
+                    title="LinkedIn"
+                  >
+                    <FaLinkedin className="w-5 h-5" />
+                  </a>
+                  <a
+                    href="https://github.com/whitebl3ck"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-gray-400 hover:text-gray-200 transition"
+                    title="GitHub"
+                  >
+                    <FaGithub className="w-5 h-5" />
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </div>
