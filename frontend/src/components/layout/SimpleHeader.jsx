@@ -3,10 +3,13 @@ import { useNavigate } from 'react-router-dom';
 const SimpleHeader = ({ activePage = '' }) => {
   const navigate = useNavigate();
 
+  // The signup page has its own customer/artisan switch, so the header only needs the other way in.
+  const onSignup = activePage === 'customer' || activePage === 'artisan';
   const navLinks = [
-    { label: 'SignUp as customer', path: '/signup?type=customer', key: 'customer' },
-    { label: 'SignUp as artisan',   path: '/signup?type=artisan',   key: 'artisan'   },
-    { label: 'Log in',   path: '/login',   key: 'login'   },
+    { label: 'Browse services', path: '/services', key: 'services' },
+    onSignup
+      ? { label: 'Sign in', path: '/login', key: 'login' }
+      : { label: 'Create account', path: '/signup', key: 'signup' },
   ];
 
   return (
@@ -21,7 +24,7 @@ const SimpleHeader = ({ activePage = '' }) => {
           </div>
 
           {/* Nav links */}
-          <div className="hidden md:flex items-center space-x-6">
+          <div className="flex items-center gap-4 sm:gap-6 text-sm sm:text-base">
             {navLinks
               .filter(({ key }) => key !== activePage)
               .map(({ label, path, key }) => (

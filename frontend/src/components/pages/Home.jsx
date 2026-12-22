@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { MousePointerClick } from 'lucide-react';
+import { MousePointerClick, RefreshCw, ServerCrash, Store } from 'lucide-react';
 import useScrollToTop from '../../hooks/useScrollToTop';
 import baskets from '../../assets/baskets.jpg';
 import ceramics from '../../assets/ceramics.jpg';
@@ -106,30 +106,36 @@ const HomePage = () => {
     navigate(`/services?category=${encodeURIComponent(category)}`);
   };
 
-  // Load homepage rails data
+  // Load homepage rails data. `reloadKey` lets "Try again" refetch without reloading the page.
+  const [reloadKey, setReloadKey] = useState(0);
   useEffect(() => {
+    let cancelled = false;
     const loadRailsData = async () => {
       setIsLoading(true);
       setError(null);
       try {
-        const response = await axios.get(`${API_URL}/services/home-rails`);
-        
-        if (response.data.success) {
-          // API returns {success: true, data: {...}} not {success: true, rails: {...}}
-          setRailsData(response.data.data);
-        } else {
-          setError('Unable to load content');
-        }
+        const response = await axios.get(`${API_URL}/services/home-rails`, { timeout: 15000 });
+        if (cancelled) return;
+        if (response.data?.success) setRailsData(response.data.data);
+        else setError({ kind: 'server', detail: response.data?.message });
       } catch (err) {
-        console.error('Error loading rails:', err);
-        setError('Unable to load content');
+        if (cancelled) return;
+        // No response at all means the API is down, asleep or blocked by CORS; a status means it answered with an error.
+        setError(err.response
+          ? { kind: 'server', detail: err.response.data?.message || `HTTP ${err.response.status}` }
+          : { kind: 'network', detail: err.message });
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     };
-
     loadRailsData();
-  }, []);
+    return () => { cancelled = true; };
+  }, [reloadKey]);
+
+  const hasListings = Boolean(
+    railsData && (railsData.categoryTiles?.length || railsData.topRated?.length ||
+      railsData.newThisWeek?.length || railsData.underBudget?.length)
+  );
 
   // Load recently viewed services
   useEffect(() => {
@@ -144,7 +150,7 @@ const HomePage = () => {
           setRecentlyViewedServices(response.data.services);
         }
       } catch (err) {
-        console.error('Error loading recently viewed:', err);
+        // Recently viewed is a nice-to-have; skip it quietly if it fails.
       }
     };
 
@@ -178,9 +184,7 @@ const HomePage = () => {
     navigate('/services');
   };
 
-  const handleRetry = () => {
-    window.location.reload();
-  };
+  const handleRetry = () => setReloadKey((k) => k + 1);
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -259,14 +263,53 @@ const HomePage = () => {
               <RailSkeleton variant="category" count={4} />
             </>
           ) : error ? (
-            <div className="text-center py-12">
-              <h3 className="text-xl font-semibold mb-2 text-gray-900">Something went wrong</h3>
-              <p className="text-gray-600 mb-4">{error}</p>
+            <div className="max-w-xl mx-auto text-center bg-gray-50 border border-gray-200 rounded-xl px-6 py-10">
+              <ServerCrash className="w-10 h-10 mx-auto text-gray-400" />
+              <h3 className="mt-3 text-lg font-semibold text-gray-900">
+                {error.kind === 'network' ? 'Can’t reach the BizBridge API right now' : 'The listings didn’t load'}
+              </h3>
+              <p className="mt-1 text-sm text-gray-600">
+                {error.kind === 'network'
+                  ? 'The server may be waking up. Give it a few seconds and try again.'
+                  : 'Something went wrong on the server while loading the homepage.'}
+              </p>
+              {import.meta.env.DEV && (
+                <p className="mt-3 text-xs text-gray-500 font-mono break-all">
+                  GET {API_URL}/services/home-rails · {error.detail}
+                </p>
+              )}
+              <div className="mt-5 flex flex-wrap justify-center gap-3">
+                <button
+                  onClick={handleRetry}
+                  className="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 border border-amber-500 text-gray-900 font-medium text-sm py-2 px-4 rounded-lg transition"
+                >
+                  <RefreshCw className="w-4 h-4" /> Try again
+                </button>
+                <Link
+                  to="/services"
+                  className="inline-flex items-center gap-2 bg-white hover:bg-gray-50 border border-gray-300 text-gray-800 font-medium text-sm py-2 px-4 rounded-lg transition"
+                >
+                  Browse all services
+                </Link>
+              </div>
+            </div>
+          ) : railsData && !hasListings ? (
+            <div className="max-w-xl mx-auto text-center bg-gray-50 border border-gray-200 rounded-xl px-6 py-10">
+              <Store className="w-10 h-10 mx-auto text-gray-400" />
+              <h3 className="mt-3 text-lg font-semibold text-gray-900">No listings yet</h3>
+              <p className="mt-1 text-sm text-gray-600">
+                Be the first artisan to list a service on BizBridge.
+              </p>
+              {import.meta.env.DEV && (
+                <p className="mt-3 text-xs text-gray-500">
+                  Developer tip: run <code className="font-mono">npm run db:seed</code> in <code className="font-mono">backend/</code> to add sample listings.
+                </p>
+              )}
               <button
-                onClick={handleRetry}
-                className="bg-red-500 text-white py-2 px-6 rounded-lg hover:bg-red-600 transition"
+                onClick={handleJoinAsArtisan}
+                className="mt-5 bg-amber-400 hover:bg-amber-300 border border-amber-500 text-gray-900 font-medium text-sm py-2 px-4 rounded-lg transition"
               >
-                Try Again
+                List a service
               </button>
             </div>
           ) : railsData ? (

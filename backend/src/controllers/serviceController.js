@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 // backend/src/controllers/serviceController.js - Updated for No-Payment System
 import Service from '../models/service.js';
 import User from '../models/user.js';
@@ -1410,7 +1411,9 @@ export const getServicesByIds = async (req, res) => {
     }
 
     // Parse and limit to 10 IDs
-    const idArray = ids.split(',').slice(0, 10);
+    // Ids come from the browser's "recently viewed" list, so drop any that aren't valid ObjectIds
+    // (e.g. left over from before the database was reseeded) instead of failing the whole request.
+    const idArray = ids.split(',').filter((id) => mongoose.isValidObjectId(id)).slice(0, 10);
 
     const services = await Service.find({
       _id: { $in: idArray },
