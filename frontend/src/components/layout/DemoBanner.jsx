@@ -1,55 +1,30 @@
-import React, { useState } from 'react';
-import { ChevronUp } from 'lucide-react';
+// Shown while someone is using the shared "Try as a customer" account.
+import { useState } from 'react';
+import { ChevronDown, ChevronUp, Info } from 'lucide-react';
 
-/**
- * Demo Banner Component
- * Spec 4: Displays when user is logged in with demo account
- */
 const DemoBanner = ({ onCreateAccount, onExit }) => {
   const [collapsed, setCollapsed] = useState(false);
 
-  if (collapsed) {
-    return (
-      <div className="bg-blue-100 border-b border-blue-300 p-2">
-        <button
-          onClick={() => setCollapsed(false)}
-          className="text-xs text-gray-500 hover:text-gray-700"
-        >
-          Demo ▶
-        </button>
-      </div>
-    );
-  }
-
   return (
-    <div className="bg-blue-100 border-b border-blue-300 p-3">
-      <div className="container mx-auto flex items-center justify-between gap-4">
-        <div className="flex-1">
-          <p className="text-sm text-blue-900">
-            You're using the shared demo customer account. Activity resets daily and other visitors may see it.
-          </p>
-        </div>
-        <div className="flex gap-2 items-center whitespace-nowrap">
-          <button
-            onClick={onCreateAccount}
-            className="text-xs font-semibold text-blue-600 hover:text-blue-800 px-3 py-1 rounded hover:bg-blue-200 transition"
-          >
-            Create my own account
-          </button>
-          <button
-            onClick={onExit}
-            className="text-xs font-semibold text-blue-600 hover:text-blue-800 px-3 py-1 rounded hover:bg-blue-200 transition"
-          >
-            Exit demo
-          </button>
-          <button
-            onClick={() => setCollapsed(true)}
-            className="text-blue-600 hover:text-blue-800 p-1 transition"
-            title="Collapse"
-          >
-            <ChevronUp className="w-4 h-4" />
-          </button>
-        </div>
+    <div className="bg-sky-50 border-b border-sky-200 text-sky-950">
+      <div className="container mx-auto px-4 py-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm">
+        <Info className="w-4 h-4 shrink-0 text-sky-700" />
+        <p className="flex-1 min-w-[12rem]">
+          {collapsed ? 'Demo account' : "You're using the shared demo customer account. It resets daily and other visitors may see its activity."}
+        </p>
+        {!collapsed && (
+          <span className="flex gap-3 font-semibold">
+            <button onClick={onCreateAccount} className="text-sky-800 hover:underline">Create my own account</button>
+            <button onClick={onExit} className="text-sky-800 hover:underline">Exit demo</button>
+          </span>
+        )}
+        <button
+          onClick={() => setCollapsed((c) => !c)}
+          className="p-1 rounded text-sky-700 hover:bg-sky-100"
+          aria-label={collapsed ? 'Expand demo banner' : 'Collapse demo banner'}
+        >
+          {collapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+        </button>
       </div>
     </div>
   );

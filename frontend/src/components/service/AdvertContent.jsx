@@ -1,5 +1,6 @@
 import React from 'react';
 import { Component } from 'react';
+import { PLACEHOLDER_IMAGE } from '../../utils/placeholder';
 
 // Icon mapping component
 const FeatureIcon = ({ icon }) => {
@@ -43,7 +44,7 @@ const BannerBlock = ({ data }) => {
         className="w-full h-64 md:h-96 object-cover"
         loading="lazy"
         onError={(e) => {
-          e.target.src = '/api/placeholder/1200/400';
+          e.target.src = PLACEHOLDER_IMAGE;
         }}
       />
     </div>
@@ -109,7 +110,7 @@ const ImageTextBlock = ({ data }) => {
           className="w-full h-64 md:h-96 object-cover rounded-2xl"
           loading="lazy"
           onError={(e) => {
-            e.target.src = '/api/placeholder/600/400';
+            e.target.src = PLACEHOLDER_IMAGE;
           }}
         />
       </div>
@@ -145,7 +146,7 @@ const GalleryBlock = ({ data }) => {
             className="w-full h-64 object-cover hover:scale-105 transition-transform duration-300"
             loading="lazy"
             onError={(e) => {
-              e.target.src = '/api/placeholder/400/300';
+              e.target.src = PLACEHOLDER_IMAGE;
             }}
           />
         </div>

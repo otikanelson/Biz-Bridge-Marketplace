@@ -1,67 +1,50 @@
-// middleware/authMiddleware.js
+// Authentication middleware: verifies the JWT and loads the user from the database.
 import { verifyToken } from '../utils/jwt.js';
 import User from '../models/user.js';
 
-// Protect routes - verify user is authenticated
+const deny = (res, message = 'Please log in to continue') =>
+  res.status(401).json({ success: false, code: 'UNAUTHENTICATED', message });
+
 export const protect = async (req, res, next) => {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  if (!token) return deny(res);
+
+  let decoded;
   try {
-    let token;
+    decoded = verifyToken(token);
+  } catch {
+    return deny(res, 'Your session has expired. Please log in again.');
+  }
 
-    // Get token from Authorization header
-    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-      token = req.headers.authorization.split(' ')[1];
-    }
-
-    // Check if token exists
-    if (!token) {
-      return res.status(401).json({
-        success: false,
-        message: 'Not authorized to access this route',
-      });
-    }
-
-    try {
-      // Verify token using new JWT utils
-      const decoded = verifyToken(token);
-
-      // Get user from token (decoded._id or decoded.userId, depending on what was encoded)
-      const userId = decoded._id || decoded.userId;
-      req.user = await User.findById(userId).select('-password');
-
-      if (!req.user) {
-        return res.status(401).json({
-          success: false,
-          message: 'User not found',
-        });
-      }
-
-      // Set req.isDemo from database record (Spec 4)
-      req.isDemo = !!req.user.isDemo;
-
-      next();
-    } catch (error) {
-      return res.status(401).json({
-        success: false,
-        message: 'Not authorized to access this route',
-      });
-    }
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Server error',
-    });
+  try {
+    req.user = await User.findById(decoded._id || decoded.userId).select('-password');
+    if (!req.user || req.user.isActive === false) return deny(res, 'Account not found');
+    // Taken from the database record, never from the token.
+    req.isDemo = !!req.user.isDemo;
+    next();
+  } catch (err) {
+    next(err);
   }
 };
 
-// Authorize by role
-export const authorize = (role) => {
-  return (req, res, next) => {
-    if (req.user.role !== role) {
-      return res.status(403).json({
-        success: false,
-        message: `Role ${req.user.role} is not authorized to access this route`,
-      });
-    }
-    next();
-  };
+/** Like `protect`, but lets anonymous visitors through with req.user = null. */
+export const optionalAuth = (req, res, next) => {
+  if (!req.headers.authorization) {
+    req.user = null;
+    return next();
+  }
+  return protect(req, res, next);
+};
+
+/** authorize('artisan') or authorize('customer', 'artisan') */
+export const authorize = (...roles) => (req, res, next) => {
+  if (!req.user || !roles.includes(req.user.role)) {
+    return res.status(403).json({
+      success: false,
+      code: 'FORBIDDEN_ROLE',
+      message: `This action is only available to ${roles.join(' or ')} accounts`,
+    });
+  }
+  next();
 };

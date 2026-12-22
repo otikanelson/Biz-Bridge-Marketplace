@@ -1,6 +1,7 @@
 // backend/src/routes/userRoutes.js
 import express from 'express';
-import { protect } from '../middleware/authMiddleware.js';
+import { protect, optionalAuth } from '../middleware/authMiddleware.js';
+import { blockDemoUser } from '../middleware/blockDemoUser.js';
 import { uploadProfileImage } from '../middleware/upload.js';
 import {
   getUserProfile,
@@ -29,12 +30,12 @@ router.get('/me/profile', protect, getMyProfile);
 // @desc    Update current user's profile
 // @route   PUT /api/users/me/profile
 // @access  Private
-router.put('/me/profile', protect, updateMyProfile);
+router.put('/me/profile', protect, blockDemoUser, updateMyProfile);
 
 // @desc    Upload profile image
 // @route   POST /api/users/me/profile/image
 // @access  Private
-router.post('/me/profile/image', protect, uploadProfileImage.single('profileImage'), uploadImage);
+router.post('/me/profile/image', protect, blockDemoUser, uploadProfileImage.single('profileImage'), uploadImage);
 
 // ========== SAVED ADDRESSES ==========
 
@@ -61,17 +62,6 @@ router.delete('/me/addresses/:addressId', protect, deleteSavedAddress);
 // @desc    Get any user's profile by ID (public view, but context-aware if authenticated)
 // @route   GET /api/users/:userId
 // @access  Public (but adds user context if logged in)
-router.get('/:userId', (req, res, next) => {
-  // Optional authentication middleware - adds user context if token is present
-  const authHeader = req.headers.authorization;
-  if (authHeader && authHeader.startsWith('Bearer ')) {
-    // User is authenticated, add context
-    protect(req, res, next);
-  } else {
-    // User is not authenticated, proceed without user context
-    req.user = null;
-    next();
-  }
-}, getUserProfile);
+router.get('/:userId', optionalAuth, getUserProfile);
 
 export default router;

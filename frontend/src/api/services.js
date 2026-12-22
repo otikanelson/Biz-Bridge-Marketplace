@@ -13,7 +13,6 @@ const getAuthHeaders = () => {
 
 // Log API calls for debugging
 const logApiCall = (method, url, data = null) => {
-  console.log(`📡 API ${method}:`, url, data ? { data } : '');
 };
 
 // ========== SERVICE CRUD OPERATIONS ==========
@@ -21,7 +20,6 @@ const logApiCall = (method, url, data = null) => {
 // Create a new service (private - artisans only)
 export const createService = async (serviceData) => {
   try {
-    console.log("📝 Creating service with NEW pricing structure:", serviceData);
     
     // Create FormData for file uploads
     const formData = new FormData();
@@ -55,7 +53,6 @@ export const createService = async (serviceData) => {
     
     // ✅ Handle service image properly
     if (serviceData.serviceImage && serviceData.serviceImage instanceof File) {
-      console.log("📸 Adding service image:", serviceData.serviceImage.name);
       formData.append('images', serviceData.serviceImage);
     }
     
@@ -63,18 +60,13 @@ export const createService = async (serviceData) => {
     if (serviceData.images && Array.isArray(serviceData.images)) {
       serviceData.images.forEach((image, index) => {
         if (image instanceof File) {
-          console.log(`📸 Adding image ${index + 1}:`, image.name);
           formData.append('images', image);
         }
       });
     }
     
     // Log FormData entries for debugging
-    console.log("📝 FormData contents for NEW pricing system:");
     for (let pair of formData.entries()) {
-      console.log(pair[0] + ': ' + (pair[1] instanceof File ? 
-        `File(${pair[1].name}, ${pair[1].size} bytes)` : 
-        pair[1]));
     }
     
     const response = await axios.post(`${API_URL}/services`, formData, {
@@ -84,7 +76,6 @@ export const createService = async (serviceData) => {
       }
     });
     
-    console.log("✅ Service created successfully with new pricing:", response.data);
     return response.data;
   } catch (error) {
     console.error("❌ Service creation error:", error.response || error);
@@ -97,7 +88,6 @@ export const updateService = async (serviceId, serviceData) => {
   logApiCall('PUT', `${API_URL}/services/${serviceId}`);
   
   try {
-    console.log("Updating service with NEW pricing data:", serviceData);
     
     // Create FormData for file uploads
     const formData = new FormData();
@@ -149,11 +139,7 @@ export const updateService = async (serviceId, serviceData) => {
     }
     
     // Log FormData entries for debugging
-    console.log("FormData contents for update with NEW pricing:");
     for (let pair of formData.entries()) {
-      console.log(pair[0] + ': ' + (pair[1] instanceof File ? 
-        `File(${pair[1].name}, ${pair[1].size} bytes)` : 
-        pair[1]));
     }
     
     const response = await axios.put(`${API_URL}/services/${serviceId}`, formData, {
@@ -163,7 +149,6 @@ export const updateService = async (serviceId, serviceData) => {
       }
     });
     
-    console.log("✅ Service updated successfully with new pricing:", response.data);
     return response.data;
   } catch (error) {
     console.error("❌ Service update error:", error.response || error);
@@ -187,16 +172,6 @@ export const getAllServices = async (page = 1, limit = 10, filters = {}) => {
     const response = await axios.get(`${API_URL}/services?${queryParams}`);
     
     // ✅ UPDATED: Log pricing structure instead of old price
-    console.log("✅ Services fetched with new pricing structure:", {
-      total: response.data.total,
-      page: response.data.page,
-      servicesWithPricing: response.data.services?.map(s => ({
-        id: s._id,
-        title: s.title,
-        pricingType: s.pricing?.type || 'legacy',
-        displayPrice: s.displayPrice || 'N/A'
-      }))
-    });
     
     return response.data;
   } catch (error) {
@@ -217,12 +192,6 @@ export const getServiceById = async (serviceId) => {
     const response = await axios.get(`${API_URL}/services/${serviceId}`);
     
     // ✅ UPDATED: Log pricing structure
-    console.log("✅ Service fetched with pricing:", {
-      id: response.data.service._id,
-      title: response.data.service.title,
-      pricingType: response.data.service.pricing?.type || 'legacy',
-      hasCategories: response.data.service.pricing?.categories?.length || 0
-    });
     
     return response.data;
   } catch (error) {
@@ -249,7 +218,6 @@ export const getMyServices = async (page = 1, limit = 10) => {
       headers: getAuthHeaders()
     });
     
-    console.log("✅ My services fetched with new pricing structure");
     return response.data;
   } catch (error) {
     console.error("❌ Failed to fetch my services:", error.response || error);
@@ -266,7 +234,6 @@ export const deleteService = async (serviceId) => {
       headers: getAuthHeaders()
     });
     
-    console.log("✅ Service deleted successfully");
     return response.data;
   } catch (error) {
     console.error("❌ Failed to delete service:", error.response || error);
@@ -282,7 +249,6 @@ export const getCategoryBreakdown = async (category) => {
   
   try {
     const response = await axios.get(`${API_URL}/services/categories/${category}/breakdown`);
-    console.log(`✅ Category breakdown fetched for ${category}:`, response.data);
     return response.data;
   } catch (error) {
     console.error(`❌ Failed to fetch breakdown for ${category}:`, error.response || error);
@@ -296,7 +262,6 @@ export const getSupportedCategorizedPricing = async () => {
   
   try {
     const response = await axios.get(`${API_URL}/services/categorized-pricing/supported`);
-    console.log("✅ Supported categorized pricing categories:", response.data);
     return response.data;
   } catch (error) {
     console.error("❌ Failed to fetch supported categories:", error.response || error);
@@ -315,7 +280,6 @@ export const getServicesByPricingType = async (pricingType, page = 1, limit = 10
     });
 
     const response = await axios.get(`${API_URL}/services/pricing/${pricingType}?${queryParams}`);
-    console.log(`✅ Services fetched for pricing type ${pricingType}:`, response.data);
     return response.data;
   } catch (error) {
     console.error(`❌ Failed to fetch services for ${pricingType} pricing:`, error.response || error);
@@ -335,7 +299,6 @@ export const searchServicesWithPricing = async (searchParams = {}) => {
     );
 
     const response = await axios.get(`${API_URL}/services/search?${queryParams}`);
-    console.log("✅ Services search completed with pricing filters:", response.data);
     return response.data;
   } catch (error) {
     console.error("❌ Failed to search services:", error.response || error);

@@ -227,6 +227,7 @@ const ServiceCard = ({
           {/* Title */}
           <h3 className="font-bold text-gray-900 text-xs sm:text-sm leading-snug line-clamp-2 mb-1">
             {service.title}
+            {service.isSample && <span className="ml-1.5 align-middle text-[10px] font-medium uppercase tracking-wide bg-gray-100 text-gray-600 border border-gray-200 rounded px-1">Sample</span>}
           </h3>
 
           {/* Price */}

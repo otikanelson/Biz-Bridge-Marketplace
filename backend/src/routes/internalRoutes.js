@@ -1,55 +1,28 @@
-/**
- * Internal Routes
- * Spec 4: Endpoints for internal use (cron, admin tasks)
- */
-
+// Endpoints for scheduled jobs. Only mounted when CRON_SECRET is set.
 import express from 'express';
-import User from '../models/User.js';
+import User from '../models/user.js';
+import { asyncHandler as h } from '../utils/http.js';
 import { resetDemoCustomer } from '../services/demoReset.js';
+import { seedDemoActivity } from '../services/sampleActivity.js';
+import Service from '../models/service.js';
 
 const router = express.Router();
 
-/**
- * @desc Reset demo customer account (for cron job)
- * @route GET /api/internal/demo-reset
- * @access Private (requires CRON_SECRET bearer token)
- */
-router.get('/demo-reset', async (req, res) => {
-  try {
-    // Check if CRON_SECRET is set
-    if (!process.env.CRON_SECRET) {
-      return res.status(404).json({ error: 'Not found' });
+// GET /api/internal/demo-reset  (Vercel Cron sends `Authorization: Bearer $CRON_SECRET`)
+router.get(
+  '/demo-reset',
+  h(async (req, res) => {
+    if (req.headers.authorization !== `Bearer ${process.env.CRON_SECRET}`) {
+      return res.status(401).json({ success: false, message: 'Unauthorized' });
     }
-
-    // Verify bearer token
-    const authHeader = req.headers.authorization || '';
-    const token = authHeader.replace(/^Bearer\s+/, '');
-
-    if (token !== process.env.CRON_SECRET) {
-      return res.status(401).json({ error: 'Unauthorized' });
-    }
-
-    // Find demo user
     const demoUser = await User.findOne({ isDemo: true, role: 'customer' });
-    if (!demoUser) {
-      return res.status(503).json({ error: 'Demo account not set up.' });
-    }
-
-    // Reset demo customer
-    const result = await resetDemoCustomer(demoUser._id);
-
-    res.json({
-      success: true,
-      message: 'Demo customer reset.',
-      counts: result,
-    });
-  } catch (error) {
-    console.error('❌ Error in /api/internal/demo-reset:', error.message);
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-});
+    if (!demoUser) return res.json({ success: true, message: 'No demo account yet; nothing to reset' });
+    const counts = await resetDemoCustomer(demoUser._id);
+    // Give the demo account a fresh history so every visitor sees the full flow.
+    const services = await Service.find({ isSample: true, isActive: true }).sort({ createdAt: 1 });
+    const orders = await seedDemoActivity(demoUser, services);
+    res.json({ success: true, counts, demoOrders: orders });
+  })
+);
 
 export default router;

@@ -393,13 +393,11 @@ const ServicesAdd = () => {
         tags: selectedJobs.map(job => job.name)
       };
       
-      console.log("📝 Service data prepared for submission:", serviceData);
       
       const response = isEditMode 
         ? await updateService(id, serviceData)
         : await createService(serviceData);
       
-      console.log('✅ Service API response:', response);
       
       if (!response || (response.success === false)) {
         throw new Error(response?.message || 'Failed to save service');
@@ -992,7 +990,6 @@ const ServicesAdd = () => {
                 <AdvertBuilder 
                   serviceId={id}
                   onSave={(advertData) => {
-                    console.log('Advert saved:', advertData);
                     // The AdvertBuilder handles saving internally via API
                   }}
                 />

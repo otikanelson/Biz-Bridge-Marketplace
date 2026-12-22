@@ -1,6 +1,9 @@
 // backend/src/routes/serviceRoutes.js - FIXED Route Order
 import express from 'express';
 import { protect, authorize } from '../middleware/authMiddleware.js';
+import { requireVerifiedEmail } from '../middleware/requireVerifiedEmail.js';
+import { asyncHandler } from '../utils/http.js';
+import { browseServices } from '../controllers/serviceBrowse.js';
 import { uploadServiceImages, uploadContentImage } from '../middleware/upload.js';
 import {
   createService,
@@ -29,7 +32,7 @@ const router = express.Router();
 // @desc    Get all services with pagination and filtering
 // @route   GET /api/services
 // @access  Public
-router.get('/', getAllServices);
+router.get('/', asyncHandler(browseServices));
 
 // ✅ FEATURED SERVICES - Must come before /:serviceId
 // @desc    Get featured services
@@ -53,7 +56,7 @@ router.get('/by-ids', getServicesByIds);
 // @desc    Search services with pricing filters
 // @route   GET /api/services/search
 // @access  Public
-router.get('/search', searchServicesWithPricing);
+router.get('/search', asyncHandler(browseServices));
 
 // ✅ PRICING-SPECIFIC ROUTES - Must come before /:serviceId
 // @desc    Get available category breakdown for a service category
@@ -100,8 +103,9 @@ router.use(protect);
 // @desc    Create a new service
 // @route   POST /api/services
 // @access  Private (Artisan only)
-router.post('/', 
-  authorize('artisan'), 
+router.post('/',
+  authorize('artisan'),
+  requireVerifiedEmail, 
   uploadServiceImages.array('images', 5), // Allow up to 5 images
   createService
 );
@@ -125,7 +129,7 @@ router.delete('/:serviceId', authorize('artisan'), deleteService);
 // @desc    Update service rich content
 // @route   PUT /api/services/:serviceId/content
 // @access  Private (Artisan owner only)
-router.put('/:serviceId/content', authorize('artisan'), updateServiceContent);
+router.put('/:serviceId/content', authorize('artisan'), requireVerifiedEmail, updateServiceContent);
 
 // @desc    Upload content image
 // @route   POST /api/services/:serviceId/content/images

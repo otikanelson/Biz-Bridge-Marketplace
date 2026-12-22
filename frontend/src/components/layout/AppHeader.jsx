@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import DemoBanner from './DemoBanner';
+import VerifyEmailBanner from './VerifyEmailBanner';
 
 const CATEGORIES = [
   'Woodworking', 'Pottery & Ceramics', 'Leathercraft', 'Textile Art',
@@ -37,7 +38,7 @@ const AppHeader = ({
   activeCategory = '', // NEW: Track active category
 }) => {
   const navigate = useNavigate();
-  const { isAuthenticated, userType, logout, isDemo } = useAuth();
+  const { isAuthenticated, userType, logout, isDemo, getDisplayName } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const goTo = (path) => {
@@ -145,8 +146,8 @@ const AppHeader = ({
           <button
             onClick={() => navigate(
               !isAuthenticated ? '/login'
-              : userType === 'artisan' ? '/ServicesManagement'
-              : '/bookings/my-bookings'
+              : userType === 'artisan' ? '/dashboard?tab=listings'
+              : '/dashboard'
             )}
             className="flex flex-col items-center px-1.5 py-1 active:bg-white/10 rounded-md flex-shrink-0"
           >
@@ -154,7 +155,7 @@ const AppHeader = ({
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7h-3V6a4 4 0 00-8 0v1H6a1 1 0 00-1 1v11a2 2 0 002 2h10a2 2 0 002-2V8a1 1 0 00-1-1zM9 6a3 3 0 016 0v1H9V6z" />
             </svg>
             <span className="text-[8px] leading-tight whitespace-nowrap">
-              {userType === 'artisan' ? 'Services' : 'Bookings'}
+              {userType === 'artisan' ? 'Services' : 'Orders'}
             </span>
           </button>
         </div>
@@ -287,9 +288,9 @@ const AppHeader = ({
             ) : (
               <>
                 <div className="text-center cursor-pointer" onClick={() => navigate('/dashboard')}>
-                  <div className="text-xs">Hello, {userType}</div>
+                  <div className="text-xs">Hello, {getDisplayName().split(' ')[0]}</div>
                   <div className="text-sm font-bold">
-                    Dashboard
+                    {userType === 'artisan' ? 'Seller dashboard' : 'Account & orders'}
                     {isDemo && (
                       <span className="ml-2 px-2 py-1 bg-blue-100 text-blue-900 text-xs font-semibold rounded inline-block">
                         Demo
@@ -298,13 +299,13 @@ const AppHeader = ({
                   </div>
                 </div>
                 {userType === 'customer' && (
-                  <div className="text-center cursor-pointer" onClick={() => navigate('/bookings/my-bookings')}>
+                  <div className="text-center cursor-pointer" onClick={() => navigate('/dashboard')}>
                     <div className="text-xs">Your</div>
-                    <div className="text-sm font-bold">Bookings</div>
+                    <div className="text-sm font-bold">Orders</div>
                   </div>
                 )}
                 {userType === 'artisan' && (
-                  <div className="text-center cursor-pointer" onClick={() => navigate('/ServicesManagement')}>
+                  <div className="text-center cursor-pointer" onClick={() => navigate('/dashboard?tab=listings')}>
                     <div className="text-xs">Your</div>
                     <div className="text-sm font-bold">Services</div>
                   </div>
@@ -377,16 +378,16 @@ const AppHeader = ({
                 ) : (
                   <>
                     <div className="cursor-pointer py-2" onClick={() => goTo('/dashboard')}>
-                      <span className="text-xs block">Hello, {userType}</span>
+                      <span className="text-xs block">Hello, {getDisplayName().split(' ')[0]}</span>
                       <span className="text-sm font-bold">Dashboard</span>
                     </div>
                     {userType === 'customer' && (
-                      <div className="cursor-pointer py-2" onClick={() => goTo('/bookings/my-bookings')}>
+                      <div className="cursor-pointer py-2" onClick={() => goTo('/dashboard')}>
                         <span className="text-sm font-bold">Your Bookings</span>
                       </div>
                     )}
                     {userType === 'artisan' && (
-                      <div className="cursor-pointer py-2" onClick={() => goTo('/ServicesManagement')}>
+                      <div className="cursor-pointer py-2" onClick={() => goTo('/dashboard?tab=listings')}>
                         <span className="text-sm font-bold">Your Services</span>
                       </div>
                     )}
@@ -427,6 +428,7 @@ const AppHeader = ({
         </>
       )}
     </header>
+      <VerifyEmailBanner />
     </>
   );
 };

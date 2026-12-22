@@ -113,10 +113,6 @@ const validatePricingStructure = (pricing, category) => {
 // @access  Private - Artisans only
 export const createService = async (req, res) => {
   try {
-    console.log("📝 Service creation request:", {
-      body: req.body,
-      filesCount: req.files ? req.files.length : 0
-    });
     
     const {
       title, 
@@ -202,27 +198,18 @@ export const createService = async (req, res) => {
 
     // Handle image uploads
     if (req.files && req.files.length > 0) {
-      console.log('📸 Processing uploaded images...');
       
       const imageUrls = req.files.map(file => {
         const fileUrl = getFileUrl(file.path);
-        console.log('📸 Image processed:', {
-          originalPath: file.path,
-          convertedUrl: fileUrl,
-          filename: file.filename
-        });
         return fileUrl;
       });
       
       service.images = imageUrls;
-      console.log('📸 Final service images:', service.images);
     } else {
-      console.log('📸 No images uploaded');
       service.images = [];
     }
 
     await service.save();
-    console.log('✅ Service created with new pricing structure:', service._id);
 
     // Update artisan's services array
     await User.findByIdAndUpdate(
@@ -254,7 +241,7 @@ export const createService = async (req, res) => {
 export const getServiceById = async (req, res) => {
   try {
     const service = await Service.findById(req.params.serviceId)
-      .populate('artisan', 'contactName businessName profileImage phoneNumber localGovernmentArea city yearEstablished isCACRegistered address email');
+      .populate('artisan', 'contactName businessName businessDescription profileImage location analytics business.yearEstablished isSample createdAt');
 
     if (!service) {
       return res.status(404).json({
@@ -298,11 +285,6 @@ export const getServiceById = async (req, res) => {
 // @access  Private - Artisan owner only
 export const updateService = async (req, res) => {
   try {
-    console.log("📝 Service update request:", {
-      serviceId: req.params.serviceId,
-      body: req.body,
-      filesCount: req.files ? req.files.length : 0
-    });
 
     const service = await Service.findById(req.params.serviceId);
 
@@ -396,22 +378,18 @@ export const updateService = async (req, res) => {
         JSON.parse(removeImages) : removeImages;
       
       service.images = service.images.filter(img => !imagesToRemove.includes(img));
-      console.log('🗑️ Images after removal:', service.images);
     }
 
     // Handle new image uploads
     if (req.files && req.files.length > 0) {
-      console.log('📸 Adding new images...');
       
       const newImageUrls = req.files.map(file => getFileUrl(file.path));
       service.images = [...service.images, ...newImageUrls];
       
-      console.log('📸 Final images after update:', service.images);
     }
 
     await service.save();
     
-    console.log('✅ Service updated successfully:', service._id);
 
     // Return updated service with virtual fields
     const serviceResponse = {
@@ -538,7 +516,6 @@ export const getSupportedCategorizedPricing = async (req, res) => {
 // @access  Public
 export const searchServicesWithPricing = async (req, res) => {
   try {
-    console.log('🔍 Search request query params:', req.query);
     
     const {
       category,
@@ -557,7 +534,6 @@ export const searchServicesWithPricing = async (req, res) => {
     const searchParams = {};
     
     if (category) {
-      console.log('🏷️ Searching by category:', category);
       searchParams.category = category;
     }
     if (pricingType) searchParams.pricingType = pricingType;
@@ -570,12 +546,10 @@ export const searchServicesWithPricing = async (req, res) => {
       if (maxPrice) searchParams.priceRange.max = parseInt(maxPrice);
     }
 
-    console.log('🔍 Search params sent to model:', searchParams);
 
     // Use the new search method from the model
     let services = await Service.searchWithPricing(searchParams);
 
-    console.log(`✅ Found ${services.length} services from database`);
 
     // Apply tag filtering if specified
     if (tags) {
@@ -617,7 +591,6 @@ export const searchServicesWithPricing = async (req, res) => {
       supportsCategorizedPricing: service.supportsCategorizedPricing
     }));
 
-    console.log(`📤 Returning ${servicesWithDisplayPrice.length} services to frontend`);
 
     res.status(200).json({
       success: true,
@@ -692,14 +665,13 @@ export const getFeaturedServices = async (req, res) => {
   try {
     const { limit = 6 } = req.query;
     
-    console.log(`⭐ Getting featured services, limit: ${limit}`);
     
     // Honor featured flags first, then fallback to ratings
     let services = await Service.find({ 
       isActive: true,
       'featured.isFeatured': true
     })
-      .populate('artisan', 'contactName businessName profileImage phoneNumber localGovernmentArea city ratings')
+      .populate('artisan', 'contactName businessName profileImage location analytics isSample')
       .sort({ 
         'featured.featuredOrder': 1,  // Sort by featured order first
         'ratings.average': -1,         // Then by rating
@@ -717,7 +689,7 @@ export const getFeaturedServices = async (req, res) => {
         _id: { $nin: serviceIds },
         'ratings.average': { $gte: 4.0 }
       })
-        .populate('artisan', 'contactName businessName profileImage phoneNumber localGovernmentArea city ratings')
+        .populate('artisan', 'contactName businessName profileImage location analytics isSample')
         .sort({ 
           'ratings.average': -1,
           createdAt: -1
@@ -734,7 +706,6 @@ export const getFeaturedServices = async (req, res) => {
       supportsCategorizedPricing: service.supportsCategorizedPricing
     }));
 
-    console.log(`✅ Found ${services.length} featured services`);
 
     res.status(200).json({
       success: true,
@@ -1014,7 +985,6 @@ export const updateServiceContent = async (req, res) => {
     const { serviceId } = req.params;
     const { enabled, blocks } = req.body;
 
-    console.log('📝 Updating rich content for service:', serviceId);
 
     // Find service
     const service = await Service.findById(serviceId);
@@ -1075,7 +1045,6 @@ export const updateServiceContent = async (req, res) => {
 
     await service.save();
 
-    console.log('✅ Rich content updated successfully');
 
     res.status(200).json({
       success: true,
@@ -1127,7 +1096,6 @@ export const uploadContentImage = async (req, res) => {
     // Get file URL
     const imageUrl = getFileUrl(req.file.path);
 
-    console.log('✅ Content image uploaded:', imageUrl);
 
     res.status(200).json({
       success: true,
@@ -1177,7 +1145,6 @@ export const deleteServiceContent = async (req, res) => {
 
     await service.save();
 
-    console.log('✅ Rich content deleted');
 
     res.status(200).json({
       success: true,
@@ -1219,7 +1186,6 @@ export const getAvailableIcons = async (req, res) => {
 // @access  Public
 export const getHomeRails = async (req, res) => {
   try {
-    console.log('📊 Fetching home page rails data...');
 
     // Use aggregation to get everything in one efficient query
     const results = await Service.aggregate([
@@ -1405,7 +1371,6 @@ export const getHomeRails = async (req, res) => {
     // Filter out categories with no services
     const categoryTiles = data.categoryTiles.filter(cat => cat.count > 0);
 
-    console.log(`✅ Home rails data loaded: ${categoryTiles.length} categories, ${data.topRated.length} top rated`);
 
     // Set cache header (60 seconds)
     res.set('Cache-Control', 'public, max-age=60');

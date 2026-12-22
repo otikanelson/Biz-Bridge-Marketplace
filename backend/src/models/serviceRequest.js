@@ -1,372 +1,105 @@
-// backend/src/models/serviceRequest.js - Simplified Structure
+// A customer's request for a specific service. It is the "order placed" step:
+// the artisan either accepts it (which creates a Booking) or declines it.
+//
+// Lifecycle:  pending ──accept──▶ booked
+//                │  └──decline──▶ declined
+//                ├──cancel (customer)──▶ cancelled
+//                └──(7 days, no reply)──▶ expired
 import mongoose from 'mongoose';
 
-const ServiceRequestSchema = new mongoose.Schema({
-  // ========== CORE RELATIONSHIPS ==========
-  customer: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
-    required: [true, "Customer is required"],
-    index: true
-  },
-  artisan: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User", 
-    required: [true, "Artisan is required"],
-    index: true
-  },
-  service: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Service",
-    required: [true, "Service is required"],
-    index: true
-  },
+export const REQUEST_STATUSES = ['pending', 'booked', 'declined', 'cancelled', 'expired'];
+export const REQUEST_TTL_DAYS = 7;
 
-  // ========== REQUEST DETAILS ==========
-  title: {
-    type: String,
-    required: [true, "Request title is required"],
-    trim: true,
-    maxlength: [100, "Title cannot exceed 100 characters"]
-  },
-  description: {
-    type: String,
-    required: [true, "Request description is required"],
-    trim: true,
-    maxlength: [1000, "Description cannot exceed 1000 characters"]
-  },
-  
-  // For categorized services - which category was selected
-  selectedCategory: {
-    type: String,
-    trim: true,
-    default: null
-  },
-  
-  specialRequirements: {
-    type: String,
-    trim: true,
-    maxlength: [500, "Special requirements cannot exceed 500 characters"]
-  },
-
-  // ========== LOCATION ==========
-  location: {
-    lga: {
-      type: String,
-      required: [true, "LGA is required"],
-      trim: true
-    },
-    locality: {
-      type: String,
-      trim: true
-    },
-    address: {
-      type: String,
-      trim: true,
-      maxlength: [200, "Address cannot exceed 200 characters"]
-    },
-    landmark: {
-      type: String,
-      trim: true,
-      maxlength: [100, "Landmark cannot exceed 100 characters"]
-    },
-    coordinates: {
-      latitude: {
-        type: Number,
-        min: [-90, "Latitude must be between -90 and 90"],
-        max: [90, "Latitude must be between -90 and 90"]
-      },
-      longitude: {
-        type: Number,
-        min: [-180, "Longitude must be between -180 and 180"],
-        max: [180, "Longitude must be between -180 and 180"]
-      }
-    },
-    isRemote: {
-      type: Boolean,
-      default: false
-    },
-    accessNotes: {
-      type: String,
-      trim: true,
-      maxlength: [200, "Access notes cannot exceed 200 characters"]
-    }
-  },
-
-  // ========== PREFERRED TIMELINE ==========
-  preferredSchedule: {
-    startDate: {
-      type: Date,
-      required: false
-    },
-    endDate: {
-      type: Date,
-      required: false
-    },
-    flexibility: {
-      type: String,
-      enum: ['flexible', 'somewhat_flexible', 'fixed'],
-      default: 'flexible'
-    },
-    notes: {
-      type: String,
-      trim: true,
-      maxlength: [200, "Schedule notes cannot exceed 200 characters"]
-    }
-  },
-
-  // ========== STATUS MANAGEMENT ==========
-  status: {
-    type: String,
-    enum: [
-      'pending',     // Just sent by customer
-      'viewed',      // Artisan has seen it
-      'accepted',    // Artisan accepted (ready to convert to booking)
-      'declined',    // Artisan declined
-      'retracted',   // Customer retracted before artisan response
-      'converted',   // Converted to booking
-      'expired'      // Expired due to time limit
-    ],
-    default: 'pending',
-    index: true
-  },
-
-  // ========== ARTISAN RESPONSE ==========
-  artisanResponse: {
-    hasResponded: {
-      type: Boolean,
-      default: false
-    },
-    respondedAt: {
-      type: Date
-    },
-    responseType: {
-      type: String,
-      enum: ['accepted', 'declined', 'counter_offer'],
-      default: null
-    },
-    message: {
-      type: String,
-      trim: true,
-      maxlength: [500, "Response message cannot exceed 500 characters"]
-    },
-    // For negotiable services - artisan's proposed terms
-    proposedTerms: {
-      priceRange: {
-        type: String,
-        trim: true
-      },
-      duration: {
-        type: String,
-        trim: true
-      },
-      conditions: {
-        type: String,
-        trim: true,
-        maxlength: [300, "Conditions cannot exceed 300 characters"]
-      }
-    },
-    declineReason: {
-      type: String,
-      trim: true,
-      maxlength: [300, "Decline reason cannot exceed 300 characters"]
-    }
-  },
-
-  // ========== COMMUNICATION ==========
-  messages: [{
-    sender: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true
-    },
-    message: {
-      type: String,
-      required: true,
-      trim: true,
-      maxlength: [500, "Message cannot exceed 500 characters"]
-    },
-    timestamp: {
-      type: Date,
-      default: Date.now
-    },
-    isRead: {
-      type: Boolean,
-      default: false
-    }
-  }],
-
-  // ========== CONVERSION TO BOOKING ==========
-  booking: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Booking",
-    default: null
-  },
-  conversionDate: {
-    type: Date,
-    default: null
-  },
-
-  // ========== AUTO-EXPIRY ==========
-  expiresAt: {
-    type: Date,
-    default: function() {
-      return new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days from creation
-    },
-    index: { expireAfterSeconds: 0 }
+class RequestStateError extends Error {
+  constructor(message, status = 409) {
+    super(message);
+    this.status = status;
   }
-}, { 
-  timestamps: true 
+}
+export { RequestStateError };
+
+const ServiceRequestSchema = new mongoose.Schema(
+  {
+    customer: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    artisan: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    service: { type: mongoose.Schema.Types.ObjectId, ref: 'Service', required: true },
+
+    // What the customer is asking for
+    message: { type: String, required: [true, 'Describe what you need'], trim: true, maxlength: 1000 },
+    selectedCategory: { type: String, trim: true, default: null }, // tier name for "categorized" pricing
+    budget: { type: Number, min: 0, default: null }, // optional, mostly for negotiable services
+    preferredDate: { type: Date, required: [true, 'Pick a preferred start date'] },
+    location: {
+      lga: { type: String, required: [true, 'Choose an LGA'], trim: true },
+      address: { type: String, trim: true, maxlength: 200 },
+      landmark: { type: String, trim: true, maxlength: 100 },
+    },
+
+    // Snapshot of the price shown to the customer when they sent the request
+    listedPrice: { type: Number, default: null },
+
+    status: { type: String, enum: REQUEST_STATUSES, default: 'pending', index: true },
+
+    artisanResponse: {
+      message: { type: String, trim: true, maxlength: 500 },
+      quotedPrice: { type: Number, min: 0 },
+      estimatedDuration: { type: String, trim: true, maxlength: 100 },
+      declineReason: { type: String, trim: true, maxlength: 300 },
+      respondedAt: Date,
+    },
+
+    booking: { type: mongoose.Schema.Types.ObjectId, ref: 'Booking', default: null },
+    expiresAt: {
+      type: Date,
+      default: () => new Date(Date.now() + REQUEST_TTL_DAYS * 24 * 60 * 60 * 1000),
+    },
+  },
+  { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } }
+);
+
+// A plain index (not a TTL index): expired requests are marked, never deleted,
+// because bookings and history point at them.
+ServiceRequestSchema.index({ expiresAt: 1 });
+ServiceRequestSchema.index({ customer: 1, createdAt: -1 });
+ServiceRequestSchema.index({ artisan: 1, status: 1, createdAt: -1 });
+
+ServiceRequestSchema.virtual('isOpen').get(function () {
+  return this.status === 'pending';
 });
 
-// Add indexes for faster querying
-ServiceRequestSchema.index({ customer: 1, status: 1 });
-ServiceRequestSchema.index({ artisan: 1, status: 1 });
-ServiceRequestSchema.index({ createdAt: -1 });
-ServiceRequestSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+const sameId = (a, b) => a && b && a.toString() === (b._id || b).toString();
 
-// ========== VIRTUALS ==========
-ServiceRequestSchema.virtual('daysRemaining').get(function() {
-  if (!this.expiresAt) return null;
-  const remaining = this.expiresAt.getTime() - Date.now();
-  return Math.max(0, Math.ceil(remaining / (1000 * 60 * 60 * 24)));
-});
-
-ServiceRequestSchema.virtual('responseTime').get(function() {
-  if (!this.artisanResponse.respondedAt) return null;
-  return this.artisanResponse.respondedAt - this.createdAt;
-});
-
-// ========== METHODS ==========
-ServiceRequestSchema.methods.markAsViewed = function() {
-  if (this.status === 'pending') {
-    this.status = 'viewed';
-    return this.save();
+ServiceRequestSchema.methods.assertPending = function () {
+  if (this.status !== 'pending') {
+    throw new RequestStateError(`This request is already ${this.status}.`);
   }
+  if (this.expiresAt && this.expiresAt < new Date()) {
+    throw new RequestStateError('This request has expired.');
+  }
+};
+
+ServiceRequestSchema.methods.decline = function (artisanId, reason) {
+  if (!sameId(this.artisan, artisanId)) throw new RequestStateError('Only the artisan can decline this request.', 403);
+  this.assertPending();
+  this.status = 'declined';
+  this.artisanResponse = { ...(this.artisanResponse || {}), declineReason: reason || '', respondedAt: new Date() };
   return this;
 };
 
-ServiceRequestSchema.methods.acceptRequest = function(artisanId, message = '', proposedTerms = {}) {
-  if (this.artisan.toString() !== artisanId.toString()) {
-    throw new Error('Only the target artisan can accept this request');
-  }
-  
-  if (this.status !== 'pending' && this.status !== 'viewed') {
-    throw new Error('Can only accept pending or viewed requests');
-  }
-  
-  this.status = 'accepted';
-  this.artisanResponse = {
-    hasResponded: true,
-    respondedAt: new Date(),
-    responseType: 'accepted',
-    message,
-    proposedTerms
-  };
-  
-  return this.save();
+ServiceRequestSchema.methods.cancel = function (customerId) {
+  if (!sameId(this.customer, customerId)) throw new RequestStateError('Only the customer can cancel this request.', 403);
+  this.assertPending();
+  this.status = 'cancelled';
+  return this;
 };
 
-ServiceRequestSchema.methods.declineRequest = function(artisanId, reason) {
-  if (this.artisan.toString() !== artisanId.toString()) {
-    throw new Error('Only the target artisan can decline this request');
-  }
-  
-  if (this.status !== 'pending' && this.status !== 'viewed') {
-    throw new Error('Can only decline pending or viewed requests');
-  }
-  
-  this.status = 'declined';
-  this.artisanResponse = {
-    hasResponded: true,
-    respondedAt: new Date(),
-    responseType: 'declined',
-    declineReason: reason
-  };
-  
-  return this.save();
-};
-
-ServiceRequestSchema.methods.retractRequest = function(customerId) {
-  if (this.customer.toString() !== customerId.toString()) {
-    throw new Error('Only the customer can retract their own request');
-  }
-  
-  if (this.status !== 'pending') {
-    throw new Error('Can only retract pending requests');
-  }
-  
-  this.status = 'retracted';
-  return this.save();
-};
-
-ServiceRequestSchema.methods.addMessage = function(senderId, message) {
-  if (this.customer.toString() !== senderId.toString() && 
-      this.artisan.toString() !== senderId.toString()) {
-    throw new Error('Only request participants can send messages');
-  }
-  
-  this.messages.push({
-    sender: senderId,
-    message: message
-  });
-  
-  return this.save();
-};
-
-ServiceRequestSchema.methods.convertToBooking = function(bookingId) {
-  if (this.status !== 'accepted') {
-    throw new Error('Can only convert accepted requests to bookings');
-  }
-  
-  this.status = 'converted';
-  this.booking = bookingId;
-  this.conversionDate = new Date();
-  return this.save();
-};
-
-// ========== STATIC METHODS ==========
-ServiceRequestSchema.statics.getExpiredRequests = function() {
-  return this.find({
-    status: { $in: ['pending', 'viewed'] },
-    expiresAt: { $lt: new Date() }
-  });
-};
-
-ServiceRequestSchema.statics.markExpiredRequests = function() {
+// Marks every open request past its expiry date. Called lazily before listing requests,
+// so no cron job is needed.
+ServiceRequestSchema.statics.expireStale = function (filter = {}) {
   return this.updateMany(
-    {
-      status: { $in: ['pending', 'viewed'] },
-      expiresAt: { $lt: new Date() }
-    },
+    { ...filter, status: 'pending', expiresAt: { $lt: new Date() } },
     { $set: { status: 'expired' } }
   );
 };
 
-// Get customer's sent requests
-ServiceRequestSchema.statics.getCustomerRequests = function(customerId, status = null) {
-  const query = { customer: customerId };
-  if (status && status !== 'all') {
-    query.status = status;
-  }
-  
-  return this.find(query)
-    .populate('artisan', 'businessName contactName profileImage')
-    .populate('service', 'title category images')
-    .sort({ createdAt: -1 });
-};
-
-// Get artisan's received requests
-ServiceRequestSchema.statics.getArtisanRequests = function(artisanId, status = null) {
-  const query = { artisan: artisanId };
-  if (status && status !== 'all') {
-    query.status = status;
-  }
-  
-  return this.find(query)
-    .populate('customer', 'fullName profileImage')
-    .populate('service', 'title category images')
-    .sort({ createdAt: -1 });
-};
-
-export default mongoose.model("ServiceRequest", ServiceRequestSchema);
+export default mongoose.models.ServiceRequest || mongoose.model('ServiceRequest', ServiceRequestSchema);

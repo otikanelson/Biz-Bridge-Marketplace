@@ -10,13 +10,11 @@ const getAuthHeaders = () => {
 // Get any user's profile by ID (context-aware: public or own)
 export const getUserProfile = async (userId) => {
   try {
-    console.log('🔍 Fetching user profile for ID:', userId);
     
     const response = await axios.get(`${API_URL}/users/${userId}`, {
       headers: getAuthHeaders()
     });
     
-    console.log('👤 User profile response:', response.data);
     return response.data;
   } catch (error) {
     console.error('❌ Error fetching user profile:', error);
@@ -27,13 +25,11 @@ export const getUserProfile = async (userId) => {
 // Get current user's own profile (always private/full data)
 export const getMyProfile = async () => {
   try {
-    console.log('🔍 Fetching my profile...');
     
     const response = await axios.get(`${API_URL}/users/me/profile`, {
       headers: getAuthHeaders()
     });
     
-    console.log('👤 My profile response:', response.data);
     return response.data;
   } catch (error) {
     console.error('❌ Error fetching my profile:', error);
@@ -44,7 +40,6 @@ export const getMyProfile = async () => {
 // Update current user's profile
 export const updateMyProfile = async (profileData) => {
   try {
-    console.log('✏️ Updating profile with data:', profileData);
     
     const response = await axios.put(`${API_URL}/users/me/profile`, profileData, {
       headers: {
@@ -53,7 +48,6 @@ export const updateMyProfile = async (profileData) => {
       }
     });
     
-    console.log('✅ Profile updated successfully:', response.data);
     return response.data;
   } catch (error) {
     console.error('❌ Error updating profile:', error);
@@ -64,7 +58,6 @@ export const updateMyProfile = async (profileData) => {
 // Upload profile image
 export const uploadProfileImage = async (imageFile) => {
   try {
-    console.log('📸 Uploading profile image...');
     
     const formData = new FormData();
     formData.append('profileImage', imageFile);
@@ -76,7 +69,6 @@ export const uploadProfileImage = async (imageFile) => {
       }
     });
     
-    console.log('✅ Profile image uploaded successfully:', response.data);
     return response.data;
   } catch (error) {
     console.error('❌ Error uploading profile image:', error);

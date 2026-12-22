@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { Star } from 'lucide-react';
 import { getServiceImageUrl } from '../../utils/imageUrl';
 import './HeroCard.css';
+import { PLACEHOLDER_IMAGE } from '../../utils/placeholder';
 
 /**
  * Large hero card for featured services
@@ -24,7 +25,7 @@ const HeroCard = ({ service, badge }) => {
   };
 
   // Handle both image formats: single image or images array
-  const imageUrl = service.image || (service.images && service.images[0]) || 'https://via.placeholder.com/400x300?text=No+Image';
+  const imageUrl = service.image || (service.images && service.images[0]) || PLACEHOLDER_IMAGE;
 
   // Get price from various possible formats
   const price = service.basePrice || service.pricing?.basePrice;

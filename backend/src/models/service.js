@@ -109,6 +109,12 @@ const ServiceSchema = new mongoose.Schema({
       enum: ['lga', 'locality']
     }
   }],
+  // Created by `npm run db:seed`; shown with a "Sample listing" label
+  isSample: {
+    type: Boolean,
+    default: false,
+    index: true
+  },
   isActive: {
     type: Boolean,
     default: true
@@ -147,10 +153,8 @@ const ServiceSchema = new mongoose.Schema({
 
 // ========== INDEXES FOR PERFORMANCE ==========
 ServiceSchema.index({ title: 'text', description: 'text', tags: 'text' });
-ServiceSchema.index({ category: 1 });
 ServiceSchema.index({ 'locations.lga': 1 });
 ServiceSchema.index({ isActive: 1 });
-ServiceSchema.index({ artisan: 1 });
 ServiceSchema.index({ 'pricing.type': 1 });
 ServiceSchema.index({ 'featured.isFeatured': 1, 'featured.featuredOrder': 1 });
 ServiceSchema.index({ 'popular.isPopular': 1, 'popular.popularOrder': 1 });
@@ -268,10 +272,8 @@ ServiceSchema.statics.getPopularServices = function(limit = 6) {
 };
 
 ServiceSchema.statics.searchWithPricing = function(searchParams) {
-  console.log('🔍 Model searchWithPricing called with:', searchParams);
   const query = { isActive: true };
   if (searchParams.category) {
-    console.log('🏷️ Adding category to query:', searchParams.category);
     query.category = searchParams.category;
   }
   if (searchParams.pricingType) query['pricing.type'] = searchParams.pricingType;
@@ -282,7 +284,6 @@ ServiceSchema.statics.searchWithPricing = function(searchParams) {
       ...(searchParams.priceRange.max && { $lte: searchParams.priceRange.max })
     };
   }
-  console.log('🔍 Final MongoDB query:', JSON.stringify(query, null, 2));
   return this.find(query).populate('artisan', 'name email profileImage ratings');
 };
 

@@ -10,7 +10,7 @@ const UserSchema = new mongoose.Schema({
     unique: true, // ✅ REMOVED: index: true - using schema.index() instead
     lowercase: true,
     trim: true,
-    match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/, 'Please enter a valid email']
+    match: [/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i, 'Please enter a valid email']
   },
   username: {
     type: String,
@@ -43,12 +43,6 @@ const UserSchema = new mongoose.Schema({
     type: Boolean,
     default: true
     // ✅ REMOVED: index: true - using schema.index() instead
-  },
-  isVerified: {
-    type: Boolean,
-    default: false
-    // ✅ REMOVED: index: true - using schema.index() instead
-    // Note: To be retired in Spec 3 and replaced with isEmailVerified
   },
   emailVerifiedAt: {
     type: Date,
@@ -192,12 +186,12 @@ const UserSchema = new mongoose.Schema({
     type: String,
     required: function () { return this.role === 'artisan'; },
     trim: true,
-    match: [/^[\+]?[0-9\s\-\(\)]{10,15}$/, 'Please enter a valid phone number']
+    match: [/^[\+]?[0-9\s\-\(\)]{10,20}$/, 'Please enter a valid phone number']
   },
   whatsappNumber: {
     type: String,
     trim: true,
-    match: [/^[\+]?[0-9\s\-\(\)]{10,15}$/, 'Please enter a valid WhatsApp number']
+    match: [/^[\+]?[0-9\s\-\(\)]{10,20}$/, 'Please enter a valid WhatsApp number']
   },
 
   // Business Location
@@ -405,10 +399,16 @@ const UserSchema = new mongoose.Schema({
     enum: ['manage_users', 'manage_services', 'manage_featured', 'view_analytics', 'moderate_content']
   }],
 
-  // ========== DEMO ACCOUNT FLAG (Spec 4) ==========
+  // The shared "Try as a customer" account
   isDemo: {
     type: Boolean,
     default: false
+  },
+  // Created by `npm run db:seed`; shown with a "Sample" label and removable in one command
+  isSample: {
+    type: Boolean,
+    default: false,
+    index: true
   }
 }, {
   timestamps: true,
@@ -418,11 +418,8 @@ const UserSchema = new mongoose.Schema({
 
 // ========== INDEXES FOR PERFORMANCE (Fixed - No Duplicates) ==========
 // ✅ ONLY schema.index() calls, no field-level index: true
-UserSchema.index({ email: 1 }, { unique: true });
-UserSchema.index({ username: 1 }, { unique: true });
 UserSchema.index({ role: 1 });
 UserSchema.index({ isActive: 1 });
-UserSchema.index({ isVerified: 1 });
 UserSchema.index({ emailVerifiedAt: 1 }); // For verified status queries
 UserSchema.index({ isDemo: 1 }); // For demo user lookup (Spec 4)
 UserSchema.index({ 'location.city': 1, 'location.state': 1 }); // For location searches
@@ -571,7 +568,8 @@ UserSchema.methods.getPublicProfile = function () {
     username: this.username,
     role: this.role,
     profileImage: this.profileImage,
-    isVerified: this.isVerified,
+    isEmailVerified: !!this.emailVerifiedAt,
+    isSample: !!this.isSample,
     isActive: this.isActive,
     createdAt: this.createdAt,
     displayName: this.displayName,

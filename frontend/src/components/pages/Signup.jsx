@@ -1,5 +1,5 @@
 // frontend/src/pages/Signup.jsx - Fix the function calls
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import useScrollToTop from '../../hooks/useScrollToTop';
@@ -81,12 +81,24 @@ const Signup = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   
-  // Redirect if already authenticated
+  // Someone who is already logged in doesn't need this page (checked once, after the session loads).
+  const checkedInitialSession = useRef(false);
   useEffect(() => {
-    if (isAuthenticated && !loading) {
-      navigate('/dashboard');
-    }
+    if (loading || checkedInitialSession.current) return;
+    checkedInitialSession.current = true;
+    if (isAuthenticated) navigate('/dashboard', { replace: true });
   }, [isAuthenticated, loading, navigate]);
+
+  const afterSignup = (result) => {
+    setSubmitSuccess(true);
+    const next = result.user?.isEmailVerified ? '/dashboard' : '/verify-email';
+    setTimeout(() => navigate(next, { replace: true }), 900);
+  };
+
+  const tryDemo = async () => {
+    const result = await demoLogin();
+    if (result.success) navigate('/services', { replace: true });
+  };
   
   // Update user type based on URL params when location changes
   useEffect(() => {
@@ -242,7 +254,6 @@ const Signup = () => {
       setIsSubmitting(true);
       
       try {
-        console.log('Submitting customer registration...');
         
         // Create FormData for file upload
         const formData = new FormData();
@@ -257,14 +268,7 @@ const Signup = () => {
         
         const result = await registerNewCustomer(formData);
         
-        if (result.success) {
-          setSubmitSuccess(true);
-          setTimeout(() => {
-            navigate('/dashboard');
-          }, 2000);
-        }
-      } catch (error) {
-        console.error('Customer registration error:', error);
+        if (result.success) afterSignup(result);
       } finally {
         setIsSubmitting(false);
       }
@@ -278,7 +282,6 @@ const Signup = () => {
       setIsSubmitting(true);
       
       try {
-        console.log('Submitting artisan registration...');
         
         // Create FormData for file upload
         const formData = new FormData();
@@ -306,14 +309,7 @@ const Signup = () => {
         
         const result = await registerNewArtisan(formData);
         
-        if (result.success) {
-          setSubmitSuccess(true);
-          setTimeout(() => {
-            navigate('/dashboard');
-          }, 2000);
-        }
-      } catch (error) {
-        console.error('Artisan registration error:', error);
+        if (result.success) afterSignup(result);
       } finally {
         setIsSubmitting(false);
       }
@@ -345,8 +341,8 @@ const Signup = () => {
             <div className="text-center py-8">
               <div className="text-green-500 text-5xl mb-4">✓</div>
               <h2 className="text-2xl font-bold mb-4">Success!</h2>
-              <p className="mb-6">Your account has been created successfully.</p>
-              <p>Redirecting to dashboard...</p>
+              <p className="mb-6">Your account has been created.</p>
+              <p>Next: confirm your email address…</p>
             </div>
           ) : (
             <>
@@ -648,7 +644,7 @@ const Signup = () => {
                     <input
                       type="file"
                       name="profileImage"
-                      onChange={handleCustomerChange}
+                      onChange={handleArtisanChange}
                       className="w-full p-2 border border-gray-300 rounded"
                       accept="image/*"
                     />
@@ -709,22 +705,6 @@ const Signup = () => {
                     </p>
                   </div>
 
-                  {/* Demo login alternative (Spec 4) */}
-                  <div className="text-center mt-4">
-                    <p className="text-sm text-gray-600">
-                      Rather not sign up?{' '}
-                      {demoLoginEnabled && (
-                        <button
-                          type="button"
-                          onClick={demoLogin}
-                          disabled={loading}
-                          className="text-red-500 hover:text-red-600 font-semibold disabled:text-red-300"
-                        >
-                          {loading ? 'Loading...' : 'Try the demo customer account'}
-                        </button>
-                      )}
-                    </p>
-                  </div>
                 </form>
               )}
             </>
@@ -732,6 +712,14 @@ const Signup = () => {
         </div>
       </div>
       
+      {demoLoginEnabled && !submitSuccess && (
+        <p className="text-center text-sm text-gray-600 pb-10 -mt-4">
+          Rather not sign up?{' '}
+          <button type="button" onClick={tryDemo} className="font-semibold text-sky-700 hover:text-red-700 hover:underline">
+            Try the demo customer account
+          </button>
+        </p>
+      )}
       <Footer variant="simple" />
     </div>
   );

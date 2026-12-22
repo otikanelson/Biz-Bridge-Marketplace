@@ -81,7 +81,6 @@ const ServiceSearch = () => {
     
     try {
       const searchParams = getSearchParams();
-      console.log('🔍 ServiceSearch: Searching with params:', searchParams);
       
       let result;
       
@@ -104,7 +103,6 @@ const ServiceSearch = () => {
         });
       }
       
-      console.log('🔍 ServiceSearch: Search result:', result);
       
       if (result && result.success) {
         const processedServices = (result.services || []).map(service => ({
@@ -118,7 +116,6 @@ const ServiceSearch = () => {
         setCurrentPage(result.currentPage || searchParams.page);
         setTotalPages(result.totalPages || Math.ceil((result.total || 0) / 12));
         
-        console.log(`🔍 ServiceSearch: Loaded ${processedServices.length} services`);
       } else {
         throw new Error(result?.message || 'Failed to fetch services');
       }

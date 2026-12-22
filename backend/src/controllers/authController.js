@@ -1,384 +1,157 @@
-// backend/src/controllers/authController.js
-import bcrypt from 'bcryptjs';
+// Authentication: email + password with JWTs, optional email verification by code,
+// and a one-click demo customer login.
 import User from '../models/user.js';
 import { signToken } from '../utils/jwt.js';
-import { issueCode, verifyCode, EmailVerificationError, ResendCooldownError } from '../services/emailVerification.js';
+import { HttpError } from '../utils/http.js';
+import { emailVerificationMode, demoLoginEnabled } from '../config/features.js';
+import { issueCode, verifyCode, EmailVerificationError } from '../services/emailVerification.js';
+import { ensureDemoCustomer } from '../services/demoAccount.js';
 
-/**
- * Register User - Customer or Artisan
- * Never trust role from request body; the route specifies it
- */
-export const registerUser = async (req, res) => {
-  try {
-    const {
-      email,
-      username,
-      password,
-      // Customer fields
-      fullName,
-      customerLga,
-      // Artisan fields
-      contactName,
-      contactPhone,
-      businessName,
-      yearEstablished,
-      staffStrength,
-      isCAC,
-      contactAddress,
-      lga,
-      websiteURL,
-    } = req.body;
+const VERIFICATION_FIELDS =
+  '+emailVerification.codeHash +emailVerification.expiresAt +emailVerification.attempts +emailVerification.lastSentAt';
 
-    // Determine role from route (passed via req.body by authRoutes)
-    const role = req.body.role; // Set by authRoutes, never trust client
-
-    // Validation
-    if (!email || !username || !password) {
-      return res.status(400).json({
-        success: false,
-        message: 'Email, username, and password are required',
-      });
-    }
-
-    // Check if user exists
-    const existingUser = await User.findOne({
-      $or: [{ email }, { username }],
-    });
-
-    if (existingUser) {
-      return res.status(400).json({
-        success: false,
-        message: existingUser.email === email ? 'Email already in use' : 'Username already taken',
-      });
-    }
-
-    // Build user data
-    const userData = {
-      email,
-      username,
-      password, // Schema middleware will hash
-      role,
+/** The user shape every auth endpoint returns. */
+export function userPayload(user) {
+  const base = {
+    _id: user._id,
+    username: user.username,
+    email: user.email,
+    role: user.role,
+    profileImage: user.profileImage || null,
+    isEmailVerified: !!user.emailVerifiedAt,
+    isDemo: !!user.isDemo,
+    createdAt: user.createdAt,
+  };
+  if (user.role === 'customer') {
+    return { ...base, fullName: user.fullName, customerLocation: user.customerLocation };
+  }
+  if (user.role === 'artisan') {
+    return {
+      ...base,
+      contactName: user.contactName,
+      businessName: user.businessName,
+      phoneNumber: user.phoneNumber,
+      location: user.location,
+      business: user.business,
     };
+  }
+  return base;
+}
 
-    // Add role-specific fields
-    if (role === 'customer') {
-      userData.fullName = fullName || username;
-      userData.customerLocation = {
-        city: 'Lagos',
-        state: 'Lagos',
-        lga: customerLga || null,
-      };
-    } else if (role === 'artisan') {
-      userData.contactName = contactName;
-      userData.phoneNumber = contactPhone;
-      userData.businessName = businessName;
-      userData.location = {
-        address: contactAddress || null,
-        city: 'Lagos',
-        state: 'Lagos',
-        lga: lga || null,
-      };
-      userData.business = {
-        yearEstablished: yearEstablished ? parseInt(yearEstablished) : null,
-        staffStrength: staffStrength ? parseInt(staffStrength) : null,
-        isCACRegistered: isCAC === 'Yes',
-        websiteURL: websiteURL || null,
-      };
-    }
+const toInt = (v) => (v === undefined || v === null || v === '' ? null : parseInt(v, 10) || null);
 
-    // Add profile image if provided
-    if (req.file) {
-      userData.profileImage = req.file.path;
-    }
+// POST /api/auth/register/customer and /register/artisan (the route decides the role)
+export const register = (role) => async (req, res) => {
+  const b = req.body;
+  const email = (b.email || '').toLowerCase().trim();
+  const username = (b.username || '').trim();
 
-    // Create user
-    const user = new User(userData);
-    await user.save();
+  if (!email || !username || !b.password) throw new HttpError(400, 'Email, username and password are required');
+  if (String(b.password).length < 6) throw new HttpError(400, 'Password must be at least 6 characters');
 
-    // Try to issue verification code
-    let codeIssued = true;
-    let mailerError = null;
+  const existing = await User.findOne({ $or: [{ email }, { username }] }).select('email');
+  if (existing) throw new HttpError(409, existing.email === email ? 'That email is already registered' : 'That username is taken');
+
+  const data = { email, username, password: b.password, role };
+  if (role === 'customer') {
+    data.fullName = (b.fullName || username).trim();
+    data.customerLocation = { city: 'Lagos', state: 'Lagos', lga: b.customerLga || b.lga || null };
+  } else {
+    data.contactName = b.contactName;
+    data.businessName = b.businessName;
+    data.phoneNumber = b.contactPhone || b.phoneNumber;
+    data.location = { address: b.contactAddress || null, city: 'Lagos', state: 'Lagos', lga: b.lga || null };
+    data.business = {
+      yearEstablished: toInt(b.yearEstablished),
+      staffStrength: toInt(b.staffStrength),
+      isCACRegistered: b.isCAC === 'Yes',
+      websiteURL: b.websiteURL || undefined,
+    };
+  }
+  if (req.file) data.profileImage = `/uploads/profiles/${req.file.filename}`;
+  if (emailVerificationMode() === 'off') data.emailVerifiedAt = new Date();
+
+  const user = await User.create(data);
+
+  let verificationSent = false;
+  if (!user.emailVerifiedAt) {
     try {
       await issueCode(user);
-    } catch (error) {
-      // Log the error but don't block registration
-      console.error('[AUTH] Failed to issue verification code:', error.message);
-      codeIssued = false;
-      mailerError = error.message;
+      verificationSent = true;
+    } catch (err) {
+      // The account still works; the user can press "Resend code" later.
+      console.error('[AUTH] Could not send verification code:', err.message);
     }
-
-    // Generate token
-    const token = signToken(user);
-
-    res.status(201).json({
-      success: true,
-      message: 'Registration successful!',
-      token,
-      issued: codeIssued,
-      mailerError: mailerError ? mailerError : undefined,
-      user: {
-        _id: user._id,
-        username: user.username,
-        email: user.email,
-        role: user.role,
-        isEmailVerified: false,
-        ...(role === 'customer' && {
-          fullName: user.fullName,
-          customerLocation: user.customerLocation,
-        }),
-        ...(role === 'artisan' && {
-          contactName: user.contactName,
-          businessName: user.businessName,
-          location: user.location,
-        }),
-      },
-    });
-  } catch (error) {
-    console.error('[AUTH] Registration error:', error.message);
-    res.status(500).json({
-      success: false,
-      message: 'Registration failed',
-      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
-    });
   }
+
+  res.status(201).json({
+    success: true,
+    message: 'Account created',
+    token: signToken(user),
+    user: userPayload(user),
+    verificationSent,
+  });
 };
 
-/**
- * Login User - Customer or Artisan
- */
-export const loginUser = async (req, res) => {
+// POST /api/auth/login
+export async function login(req, res) {
+  const email = (req.body.email || '').toLowerCase().trim();
+  const { password } = req.body;
+  if (!email || !password) throw new HttpError(400, 'Email and password are required');
+
+  const user = await User.findOne({ email }).select('+password');
+  if (user?.isDemo) {
+    throw new HttpError(403, 'Use "Try as a customer" to open the demo account.', 'DEMO_ACCOUNT');
+  }
+  if (!user || !(await user.comparePassword(password))) throw new HttpError(401, 'Incorrect email or password');
+  if (user.isActive === false) throw new HttpError(403, 'This account has been deactivated');
+
+  user.lastActive = new Date();
+  await user.save();
+  res.json({ success: true, token: signToken(user), user: userPayload(user) });
+}
+
+// POST /api/auth/demo-login
+export async function demoLogin(req, res) {
+  if (!demoLoginEnabled()) throw new HttpError(404, 'Demo login is not enabled');
+  // Self-healing: creates the demo customer on first use if setup was never run.
+  const { user } = await ensureDemoCustomer();
+  res.json({ success: true, token: signToken(user, { expiresIn: '12h' }), user: userPayload(user) });
+}
+
+// GET /api/auth/me
+export async function me(req, res) {
+  res.json({ success: true, user: userPayload(req.user) });
+}
+
+// POST /api/auth/verify-email  { code }
+export async function verifyEmail(req, res) {
+  const user = await User.findById(req.user._id).select(VERIFICATION_FIELDS);
   try {
-    const { email, password } = req.body;
-
-    if (!email || !password) {
-      return res.status(400).json({
-        success: false,
-        message: 'Email and password are required',
-      });
-    }
-
-    // Find user and include password field
-    const user = await User.findOne({ email }).select('+password');
-    if (!user) {
-      return res.status(401).json({
-        success: false,
-        message: 'Invalid email or password',
-      });
-    }
-
-    // Reject demo account password login (Spec 4)
-    if (user.isDemo) {
-      return res.status(403).json({
-        code: 'DEMO_ACCOUNT',
-        message: 'Use "Try as a customer" to open the demo account.',
-      });
-    }
-
-    // Compare password
-    const isMatch = await user.comparePassword(password);
-    if (!isMatch) {
-      return res.status(401).json({
-        success: false,
-        message: 'Invalid email or password',
-      });
-    }
-
-    // Generate token
-    const token = signToken(user);
-
-    res.status(200).json({
-      success: true,
-      message: 'Login successful',
-      token,
-      user: {
-        _id: user._id,
-        username: user.username,
-        email: user.email,
-        role: user.role,
-        isEmailVerified: !!user.emailVerifiedAt,
-        isDemo: user.isDemo,
-        ...(user.role === 'customer' && {
-          fullName: user.fullName,
-          customerLocation: user.customerLocation,
-        }),
-        ...(user.role === 'artisan' && {
-          contactName: user.contactName,
-          businessName: user.businessName,
-          location: user.location,
-        }),
-      },
-    });
-  } catch (error) {
-    console.error('[AUTH] Login error:', error.message);
-    res.status(500).json({
-      success: false,
-      message: 'Login failed',
-      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
-    });
+    await verifyCode(user, String(req.body.code || '').trim());
+  } catch (err) {
+    if (err instanceof EmailVerificationError) throw new HttpError(err.statusCode || 400, err.message, err.code);
+    throw err;
   }
-};
+  res.json({ success: true, message: 'Email verified', user: userPayload(user) });
+}
 
-/**
- * Get Current User
- */
-export const getCurrentUser = async (req, res) => {
+// POST /api/auth/resend-verification
+export async function resendVerification(req, res) {
+  const user = await User.findById(req.user._id).select(VERIFICATION_FIELDS);
+  if (user.emailVerifiedAt) throw new HttpError(400, 'Your email is already verified', 'ALREADY_VERIFIED');
   try {
-    const user = await User.findById(req.user._id).select('-password');
-    if (!user) {
-      return res.status(404).json({
+    await issueCode(user);
+  } catch (err) {
+    if (err instanceof EmailVerificationError) {
+      return res.status(err.statusCode || 400).json({
         success: false,
-        message: 'User not found',
+        code: err.code,
+        message: err.message,
+        retryAfterSeconds: err.retryAfterSeconds,
       });
     }
-
-    res.json({
-      success: true,
-      user: {
-        _id: user._id,
-        username: user.username,
-        email: user.email,
-        role: user.role,
-        profileImage: user.profileImage,
-        isActive: user.isActive,
-        isEmailVerified: !!user.emailVerifiedAt,
-        createdAt: user.createdAt,
-        ...(user.role === 'customer' && {
-          fullName: user.fullName,
-          customerLocation: user.customerLocation,
-        }),
-        ...(user.role === 'artisan' && {
-          contactName: user.contactName,
-          businessName: user.businessName,
-          phoneNumber: user.phoneNumber,
-          location: user.location,
-          business: user.business,
-        }),
-      },
-    });
-  } catch (error) {
-    console.error('[AUTH] Get current user error:', error.message);
-    res.status(500).json({
-      success: false,
-      message: 'Failed to get user data',
-    });
+    throw err;
   }
-};
-
-/**
- * Verify Email - POST /api/auth/verify-email
- */
-export const verifyEmailController = async (req, res) => {
-  try {
-    const { code } = req.body;
-
-    if (!code) {
-      return res.status(400).json({
-        success: false,
-        code: 'NO_CODE',
-        message: 'Verification code is required',
-      });
-    }
-
-    const user = await User.findById(req.user._id);
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: 'User not found',
-      });
-    }
-
-    // Verify code
-    try {
-      const result = await verifyCode(user, code);
-      res.json({
-        success: true,
-        message: 'Email verified successfully',
-        user: {
-          _id: result.user._id,
-          email: result.user.email,
-          isEmailVerified: true,
-        },
-      });
-    } catch (error) {
-      if (error instanceof EmailVerificationError) {
-        return res.status(error.statusCode || 400).json({
-          success: false,
-          code: error.code,
-          message: error.message,
-        });
-      }
-      throw error;
-    }
-  } catch (error) {
-    console.error('[AUTH] Verify email error:', error.message);
-    res.status(500).json({
-      success: false,
-      message: 'Verification failed',
-    });
-  }
-};
-
-/**
- * Resend Verification Code - POST /api/auth/resend-verification
- */
-export const resendVerificationController = async (req, res) => {
-  try {
-    const user = await User.findById(req.user._id);
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: 'User not found',
-      });
-    }
-
-    try {
-      await issueCode(user);
-      res.json({
-        success: true,
-        message: 'Verification code sent',
-      });
-    } catch (error) {
-      if (error instanceof ResendCooldownError) {
-        return res.status(429).json({
-          success: false,
-          code: error.code,
-          message: error.message,
-          retryAfterSeconds: error.retryAfterSeconds,
-        });
-      }
-      throw error;
-    }
-  } catch (error) {
-    console.error('[AUTH] Resend verification error:', error.message);
-    res.status(500).json({
-      success: false,
-      message: 'Failed to resend verification code',
-    });
-  }
-};
-
-/**
- * Logout User
- */
-export const logoutUser = async (req, res) => {
-  try {
-    res.json({
-      success: true,
-      message: 'Logout successful',
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Logout failed',
-    });
-  }
-};
-
-export default {
-  registerUser,
-  loginUser,
-  getCurrentUser,
-  verifyEmailController,
-  resendVerificationController,
-  logoutUser,
-};
+  res.json({ success: true, message: 'A new code is on its way', retryAfterSeconds: 60 });
+}

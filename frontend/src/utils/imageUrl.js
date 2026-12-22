@@ -1,5 +1,6 @@
 // imageUrl.js - Centralized image URL handling
 import { API_BASE_URL } from '../config/api';
+import { PLACEHOLDER_IMAGE } from './placeholder';
 
 /**
  * Get properly formatted service image URL from a service object or path
@@ -23,12 +24,12 @@ export const getServiceImageUrl = (serviceOrPath) => {
       // Handle if images is an array
       if (Array.isArray(images) && images.length > 0) {
         const imagePath = images[0];
-        if (!imagePath) return 'https://via.placeholder.com/400x300?text=No+Image';
+        if (!imagePath) return PLACEHOLDER_IMAGE;
         if (imagePath.startsWith('http')) return imagePath;
         return `${API_BASE_URL}${imagePath.startsWith('/') ? imagePath : '/' + imagePath}`;
       }
       
-      return 'https://via.placeholder.com/400x300?text=No+Image';
+      return PLACEHOLDER_IMAGE;
     }
     
     // If it's a string path
@@ -38,10 +39,10 @@ export const getServiceImageUrl = (serviceOrPath) => {
       return `${API_BASE_URL}${imagePath.startsWith('/') ? imagePath : '/' + imagePath}`;
     }
     
-    return 'https://via.placeholder.com/400x300?text=No+Image';
+    return PLACEHOLDER_IMAGE;
   } catch (error) {
     console.error('Error in getServiceImageUrl:', error);
-    return 'https://via.placeholder.com/400x300?text=Error';
+    return PLACEHOLDER_IMAGE;
   }
 };
 
@@ -52,12 +53,12 @@ export const getServiceImageUrl = (serviceOrPath) => {
  */
 export const getProfileImageUrl = (imagePath) => {
   try {
-    if (!imagePath) return 'https://via.placeholder.com/80x80?text=No+Image';
+    if (!imagePath) return PLACEHOLDER_IMAGE;
     if (imagePath.startsWith('http')) return imagePath;
     return `${API_BASE_URL}${imagePath.startsWith('/') ? imagePath : '/' + imagePath}`;
   } catch (error) {
     console.error('Error in getProfileImageUrl:', error);
-    return 'https://via.placeholder.com/80x80?text=Error';
+    return PLACEHOLDER_IMAGE;
   }
 };
 
@@ -69,11 +70,11 @@ export const getProfileImageUrl = (imagePath) => {
 export const getFirstServiceImage = (images) => {
   try {
     if (!images || !Array.isArray(images) || images.length === 0) {
-      return 'https://via.placeholder.com/400x300?text=No+Image';
+      return PLACEHOLDER_IMAGE;
     }
     return getServiceImageUrl(images[0]);
   } catch (error) {
     console.error('Error in getFirstServiceImage:', error);
-    return 'https://via.placeholder.com/400x300?text=Error';
+    return PLACEHOLDER_IMAGE;
   }
 };

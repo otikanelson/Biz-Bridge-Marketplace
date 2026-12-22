@@ -15,7 +15,7 @@ ${code}
 This code expires in 10 minutes. If you didn't request this code, please ignore this email.
 
 Best regards,
-BizBridge Team
+BizBridge (demo project)
   `.trim();
 
   const html = `

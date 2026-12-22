@@ -305,9 +305,14 @@ const AdvertBuilder = ({ serviceId, existingContent, onSave, onCancel }) => {
         throw new Error(data.message || 'Failed to upload image');
       }
 
-      // Update block with image URL
+      // Gallery images are addressed as "images[2].image"; everything else is a plain key.
       const block = blocks.find(b => b.id === blockId);
-      if (block) {
+      const galleryMatch = /^images\[(\d+)\]\.image$/.exec(imageKey);
+      if (block && galleryMatch) {
+        const index = Number(galleryMatch[1]);
+        const images = (block.data.images || []).map((img, i) => (i === index ? { ...img, image: data.url } : img));
+        updateBlockData(blockId, { images });
+      } else if (block) {
         updateBlockData(blockId, { [imageKey]: data.url });
       }
 
@@ -807,8 +812,7 @@ const BlockEditor = ({
                   <select
                     value={item.icon}
                     onChange={(e) => {
-                      const newItems = [...block.data.items];
-                      newItems[idx].icon = e.target.value;
+                      const newItems = block.data.items.map((it, i) => (i === idx ? { ...it, icon: e.target.value } : it));
                       onUpdate({ items: newItems });
                     }}
                     className="flex-1 px-2 py-1 border border-gray-300 rounded text-sm"
@@ -822,8 +826,7 @@ const BlockEditor = ({
                   type="text"
                   value={item.title}
                   onChange={(e) => {
-                    const newItems = [...block.data.items];
-                    newItems[idx].title = e.target.value;
+                    const newItems = block.data.items.map((it, i) => (i === idx ? { ...it, title: e.target.value } : it));
                     onUpdate({ items: newItems });
                   }}
                   placeholder="Title"
@@ -834,8 +837,7 @@ const BlockEditor = ({
                   type="text"
                   value={item.text}
                   onChange={(e) => {
-                    const newItems = [...block.data.items];
-                    newItems[idx].text = e.target.value;
+                    const newItems = block.data.items.map((it, i) => (i === idx ? { ...it, text: e.target.value } : it));
                     onUpdate({ items: newItems });
                   }}
                   placeholder="Description"

@@ -6,6 +6,9 @@ import ServiceRequestForm from '../../components/forms/ServiceRequestForm';
 import AdvertContent from '../service/AdvertContent';
 import useRecentlyViewed from '../../hooks/useRecentlyViewed';
 import { API_URL } from '../../api/config';
+import StoreHeader from '../layout/StoreHeader';
+import { useToast } from '../ui/Toast';
+import { PLACEHOLDER_IMAGE } from '../../utils/placeholder';
 
 // API function to get service by ID
 const getServiceById = async (serviceId) => {
@@ -16,8 +19,7 @@ const getServiceById = async (serviceId) => {
     }
     return await response.json();
   } catch (error) {
-    console.error('❌ Error fetching service:', error);
-    throw error;
+        throw error;
   }
 };
 
@@ -25,7 +27,8 @@ function ServiceView() {
   useScrollToTop();
   const { serviceId } = useParams();
   const navigate = useNavigate();
-  const { isAuthenticated, userType, logout } = useAuth();
+  const { isAuthenticated, userType, logout, isEmailVerified, emailVerificationRequired } = useAuth();
+  const toast = useToast();
   const { addRecentlyViewed } = useRecentlyViewed();
   
   const [service, setService] = useState(null);
@@ -33,7 +36,6 @@ function ServiceView() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [showRequestForm, setShowRequestForm] = useState(false);
-  const [isSaved, setIsSaved] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   
   // Navbar search state
@@ -61,7 +63,6 @@ function ServiceView() {
     const fetchServiceData = async () => {
       try {
         setIsLoading(true);
-        console.log('🔍 ServiceView: Fetching service data for ID:', serviceId);
         
         const response = await getServiceById(serviceId);
         
@@ -72,11 +73,6 @@ function ServiceView() {
           // Track in recently viewed
           addRecentlyViewed(serviceId);
           
-          console.log('✅ ServiceView: Service loaded with pricing structure:', {
-            title: response.service.title,
-            pricingType: response.service.pricing?.type || 'legacy',
-            hasCategories: response.service.pricing?.categories?.length || 0
-          });
         } else {
           throw new Error('Service not found');
         }
@@ -114,27 +110,20 @@ function ServiceView() {
   // Handle service request
   const handleRequestQuote = () => {
     if (!isAuthenticated) {
-      navigate('/login', { state: { from: `/service/${serviceId}` } });
+      navigate('/login', { state: { from: `/services/${serviceId}` } });
       return;
     }
-
     if (userType !== 'customer') {
-      alert('Only customers can request services');
+      toast.error('Requests are sent from customer accounts. Log in as a customer to request this service.');
       return;
     }
-
+    if (emailVerificationRequired && !isEmailVerified) {
+      navigate('/verify-email', { state: { from: `/services/${serviceId}` } });
+      return;
+    }
     setShowRequestForm(true);
   };
 
-  // Handle save service
-  const handleSaveService = () => {
-    if (!isAuthenticated) {
-      navigate('/login', { state: { from: `/service/${serviceId}` } });
-      return;
-    }
-    setIsSaved(!isSaved);
-    // TODO: Implement actual save/unsave API call
-  };
 
   const handleLogout = () => {
     logout();
@@ -149,21 +138,21 @@ function ServiceView() {
 
   // Get service image URL with proper path construction
   const getServiceImageUrl = (imagePath) => {
-    if (!imagePath) return '/api/placeholder/400/300';
+    if (!imagePath) return PLACEHOLDER_IMAGE;
     if (imagePath.startsWith('http')) return imagePath;
     return `${API_URL.replace('/api', '')}${imagePath}`;
   };
 
   // Get artisan profile image URL
   const getProfileImageUrl = (imagePath) => {
-    if (!imagePath) return '/api/placeholder/80/80';
+    if (!imagePath) return PLACEHOLDER_IMAGE;
     if (imagePath.startsWith('http')) return imagePath;
     return `${API_URL.replace('/api', '')}${imagePath}`;
   };
 
   // Get all service images
   const getServiceImages = () => {
-    if (!service) return ['/api/placeholder/400/300'];
+    if (!service) return [PLACEHOLDER_IMAGE];
     
     const images = service.images || [];
     if (images.length === 0 && service.image) {
@@ -172,7 +161,7 @@ function ServiceView() {
     
     return images.length > 0 
       ? images.map(img => getServiceImageUrl(img))
-      : ['/api/placeholder/400/300'];
+      : [PLACEHOLDER_IMAGE];
   };
 
   // Enhanced pricing display component
@@ -298,12 +287,8 @@ function ServiceView() {
   // Handle successful request creation
   const handleRequestSuccess = () => {
     setShowRequestForm(false);
-    // Navigate to customer dashboard to see the request
-    navigate('/dashboard', { 
-      state: { 
-        message: 'Service request sent successfully! The artisan will respond soon.'
-      }
-    });
+    toast.success('Request sent. The artisan has 7 days to respond.');
+    navigate('/dashboard?filter=open');
   };
 
   if (isLoading) {
@@ -339,112 +324,10 @@ function ServiceView() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      {/* ✅ AMAZON-STYLE HEADER WITH SEARCH BAR */}
-      <header className="bg-black text-white w-full top-0 z-10 fixed">
-        {/* Main Header */}
-        <div className="py-2">
-          <div className="container mx-auto px-4 flex items-center justify-between">
-            {/* Logo */}
-            <div className="flex items-center cursor-pointer" onClick={() => navigate('/')}>
-              <span className="text-red-500 text-4xl select-none font-bold">𐐒</span>
-              <span className="text-white text-3xl select-none font-bold">B</span>
-              <span className="text-red-500 text-lg select-none font-semibold ml-3">BizBridge</span>
-            </div>
-
-            {/* ✅ AMAZON-STYLE SEARCH BAR */}
-            <div className="flex-1 max-w-3xl mx-8">
-              <div className="flex">
-                {/* Category Selector */}
-                <select 
-                  value={selectedCategory}
-                  onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="bg-gray-200 text-black px-3 py-2 rounded-l-md border-r border-gray-300 focus:outline-none text-sm min-w-[140px]"
-                >
-                  <option value="">All Categories</option>
-                  {categories.map((category) => (
-                    <option key={category} value={category}>{category}</option>
-                  ))}
-                </select>
-                
-                {/* Search Input */}
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onKeyPress={handleKeyPress}
-                  placeholder="Search for services, artisans, or crafts..."
-                  className="flex-1 px-4 py-2 text-black focus:outline-none text-sm"
-                />
-                
-                {/* Location Selector */}
-                <select 
-                  value={selectedLocation}
-                  onChange={(e) => setSelectedLocation(e.target.value)}
-                  className="bg-gray-200 text-black px-3 py-2 border-l border-gray-300 focus:outline-none text-sm min-w-[120px]"
-                >
-                  <option value="">All LGAs</option>
-                  {locations.map((location) => (
-                    <option key={location} value={location}>{location}</option>
-                  ))}
-                </select>
-                
-                {/* Search Button */}
-                <button 
-                  onClick={handleSearch}
-                  className="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-r-md transition"
-                >
-                  <svg className="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            {/* Account & Navigation */}
-            <div className="flex items-center space-x-6">
-              {!isAuthenticated ? (
-                <>
-                  <div className="text-center cursor-pointer hover:text-red-400" onClick={() => navigate('/login')}>
-                    <div className="text-xs">Hey, sign up/in</div>
-                    <div className="text-sm font-bold">to Book a service</div>
-                  </div>
-                  <div className="text-center cursor-pointer hover:text-red-400" onClick={() => navigate('/signup?type=artisan')}>
-                    <div className="text-xs">Get your</div>
-                    <div className="text-sm font-bold">Professional service listed</div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="text-center cursor-pointer" onClick={() => navigate('/dashboard')}>
-                    <div className="text-xs">Hello, {userType}</div>
-                    <div className="text-sm font-bold">Dashboard</div>
-                  </div>
-                  {userType === 'customer' && (
-                    <div className="text-center cursor-pointer" onClick={() => navigate('/bookings')}>
-                      <div className="text-xs">Your</div>
-                      <div className="text-sm font-bold">Bookings</div>
-                    </div>
-                  )}
-                  {userType === 'artisan' && (
-                    <div className="text-center cursor-pointer" onClick={() => navigate('/ServicesManagement')}>
-                      <div className="text-xs">Your</div>
-                      <div className="text-sm font-bold">Services</div>
-                    </div>
-                  )}
-                  <div className="text-center cursor-pointer" onClick={handleLogout}>
-                    <div className="text-xs">Sign</div>
-                    <div className="text-sm font-bold">Out</div>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-
-      </header>
+      <StoreHeader activePage="services" />
 
       {/* Main Content */}
-      <div className="bg-gray-50 flex-grow pt-32">
+      <div className="bg-gray-50 flex-grow">
         <div className="container mx-auto px-4 py-8">
           {/* Breadcrumb */}
           <div className="mb-6">
@@ -470,7 +353,7 @@ function ServiceView() {
                     alt={service?.title}
                     className="w-full h-96 object-cover"
                     onError={(e) => {
-                      e.target.src = '/api/placeholder/800/400';
+                      e.target.src = PLACEHOLDER_IMAGE;
                     }}
                   />
                   
@@ -506,7 +389,7 @@ function ServiceView() {
                         }`}
                         onClick={() => setSelectedImageIndex(index)}
                         onError={(e) => {
-                          e.target.src = '/api/placeholder/64/64';
+                          e.target.src = PLACEHOLDER_IMAGE;
                         }}
                       />
                     ))}
@@ -523,7 +406,7 @@ function ServiceView() {
                       alt={artisan?.contactName || artisan?.businessName}
                       className="w-16 h-16 rounded-full object-cover"
                       onError={(e) => {
-                        e.target.src = '/api/placeholder/64/64';
+                        e.target.src = PLACEHOLDER_IMAGE;
                       }}
                     />
                     <div className="flex-1">
@@ -536,7 +419,7 @@ function ServiceView() {
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                         </svg>
-                        {artisan?.city || 'Lagos'}
+                        {artisan?.location?.lga || 'Lagos'}
                       </div>
                     </div>
                     <button
@@ -574,6 +457,9 @@ function ServiceView() {
                 <div className="flex items-start justify-between mb-4">
                   <div>
                     <h1 className="text-2xl font-bold text-gray-900 mb-2">{service?.title}</h1>
+                    {service?.isSample && (
+                      <p className="text-xs text-gray-500 mb-2">Sample listing created for this demo. The artisan and reviews are not real.</p>
+                    )}
                     <div className="flex items-center text-sm text-gray-600">
                       <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
@@ -581,17 +467,6 @@ function ServiceView() {
                       {service?.category}
                     </div>
                   </div>
-                  
-                  <button
-                    onClick={handleSaveService}
-                    className={`p-2 rounded-full ${
-                      isSaved ? 'text-red-600' : 'text-gray-400 hover:text-red-600'
-                    }`}
-                  >
-                    <svg className="w-6 h-6" fill={isSaved ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                    </svg>
-                  </button>
                 </div>
 
                 {/* Service Description */}
@@ -628,13 +503,6 @@ function ServiceView() {
                   className="w-full bg-red-500 text-white py-3 px-6 rounded-lg font-medium hover:bg-red-600 transition"
                 >
                   {service?.pricing?.type === 'negotiate' ? 'Request Quote' : 'Request This Service'}
-                </button>
-                
-                <button
-                  onClick={handleSaveService}
-                  className="w-full bg-gray-100 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-200 transition"
-                >
-                  {isSaved ? 'Saved ❤️' : 'Save for Later'}
                 </button>
               </div>
 

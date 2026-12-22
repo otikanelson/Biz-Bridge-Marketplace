@@ -22,7 +22,6 @@ const createUploadDirs = () => {
     try {
       if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
-        console.log(`✅ Created directory: ${dir}`);
       }
     } catch (e) {
       console.warn(`⚠️ Could not create directory ${dir}:`, e.message);
@@ -91,11 +90,6 @@ const contentStorage = multer.diskStorage({
 
 // ✅ IMAGE FILE FILTER
 const imageFilter = (req, file, cb) => {
-  console.log('🔍 Filtering image file:', {
-    originalname: file.originalname,
-    mimetype: file.mimetype,
-    size: file.size
-  });
   
   // Allow common image formats
   const allowedTypes = [
@@ -107,17 +101,14 @@ const imageFilter = (req, file, cb) => {
   ];
   
   if (allowedTypes.includes(file.mimetype)) {
-    console.log('✅ File accepted:', file.originalname);
     cb(null, true);
   } else {
-    console.log('❌ File rejected:', file.originalname, 'Type:', file.mimetype);
     cb(new Error(`Invalid file type. Only ${allowedTypes.join(', ')} are allowed.`), false);
   }
 };
 
 // ✅ DOCUMENT FILTER - For CAC documents
 const documentFilter = (req, file, cb) => {
-  console.log('📄 Filtering document:', file.originalname, 'Type:', file.mimetype);
   
   const allowedTypes = [
     'image/jpeg',
@@ -127,10 +118,8 @@ const documentFilter = (req, file, cb) => {
   ];
   
   if (allowedTypes.includes(file.mimetype)) {
-    console.log('✅ Document accepted:', file.originalname);
     cb(null, true);
   } else {
-    console.log('❌ Document rejected:', file.originalname, 'Type:', file.mimetype);
     cb(new Error(`Invalid document type. Only images and PDF files are allowed.`), false);
   }
 };
@@ -179,11 +168,6 @@ export const handleUploadError = (req, res, next) => {
   const upload = uploadServiceImages.array('images', 5);
   
   upload(req, res, (err) => {
-    console.log('📤 Upload middleware processing:', {
-      body: Object.keys(req.body),
-      files: req.files ? req.files.length : 0,
-      error: err ? err.message : 'none'
-    });
     
     if (err instanceof multer.MulterError) {
       console.error('❌ Multer error:', err);
@@ -229,8 +213,6 @@ export const handleUploadError = (req, res, next) => {
     
     // Log successful uploads
     if (req.files && req.files.length > 0) {
-      console.log(`✅ Uploaded ${req.files.length} files:`, 
-        req.files.map(f => f.filename).join(', '));
     }
     
     next();
@@ -299,7 +281,6 @@ export const cleanupFile = (filePath) => {
   try {
     if (filePath && fs.existsSync(filePath)) {
       fs.unlinkSync(filePath);
-      console.log('🗑️ Cleaned up file:', filePath);
     }
   } catch (error) {
     console.error('❌ Error cleaning up file:', error);

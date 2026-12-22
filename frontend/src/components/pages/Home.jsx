@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { MousePointerClick } from 'lucide-react';
 import useScrollToTop from '../../hooks/useScrollToTop';
 import baskets from '../../assets/baskets.jpg';
 import ceramics from '../../assets/ceramics.jpg';
@@ -72,6 +73,14 @@ const HomePage = () => {
     setMobileMenuOpen(false);
     logout();
     navigate('/');
+  };
+
+  const [demoBusy, setDemoBusy] = useState(false);
+  const handleTryDemo = async () => {
+    setDemoBusy(true);
+    const result = await demoLogin();
+    setDemoBusy(false);
+    if (result.success) navigate('/services');
   };
 
   const handleGetStarted = () => {
@@ -224,6 +233,19 @@ const HomePage = () => {
                     Join as Artisan
                   </button>
                 </div>
+                {demoLoginEnabled && !isAuthenticated && (
+                  <div className="mt-5 flex flex-wrap items-center gap-3">
+                    <button
+                      onClick={handleTryDemo}
+                      disabled={demoBusy}
+                      className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/40 text-white font-semibold py-2 px-4 rounded-lg transition text-sm disabled:opacity-60"
+                    >
+                      <MousePointerClick className="w-4 h-4" />
+                      {demoBusy ? 'Opening demo…' : 'Try as a customer'}
+                    </button>
+                    <span className="text-xs text-gray-300">No sign-up · shared demo account</span>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -532,13 +554,13 @@ const HomePage = () => {
                 Start Shopping Now
               </button>
               {/* Demo login button (Spec 4) */}
-              {demoLoginEnabled && (
+              {demoLoginEnabled && !isAuthenticated && (
                 <button
-                  onClick={demoLogin}
-                  disabled={loading}
+                  onClick={handleTryDemo}
+                  disabled={demoBusy}
                   className="bg-white text-black hover:bg-gray-100 font-bold py-3 px-8 rounded-lg transition-colors w-full sm:w-auto mt-3 flex items-center justify-center gap-2"
                 >
-                  {loading ? 'Loading...' : (
+                  {demoBusy ? 'Opening demo…' : (
                     <>
                       <span>Try as a customer</span>
                       <span className="text-xs text-gray-500">(shared demo)</span>

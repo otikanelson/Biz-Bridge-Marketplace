@@ -14,7 +14,6 @@ const getMyServices = async () => {
       throw new Error('No authentication token found');
     }
 
-    console.log('🔄 Fetching artisan services from API...');
     const response = await fetch(`${API_URL}/services/my-services`, {
       method: 'GET',
       headers: {
@@ -29,15 +28,6 @@ const getMyServices = async () => {
     }
 
     const data = await response.json();
-    console.log('✅ Services fetched successfully:', {
-      count: data.services?.length || 0,
-      services: data.services?.map(s => ({
-        id: s._id,
-        title: s.title,
-        hasImages: !!(s.images?.length || s.serviceImage),
-        pricingType: s.pricing?.type
-      }))
-    });
     
     return data;
   } catch (error) {
@@ -53,7 +43,6 @@ const deleteService = async (serviceId) => {
       throw new Error('No authentication token found');
     }
 
-    console.log('🗑️ Deleting service:', serviceId);
     const response = await fetch(`${API_URL}/services/${serviceId}`, {
       method: 'DELETE',
       headers: {
@@ -68,7 +57,6 @@ const deleteService = async (serviceId) => {
     }
 
     const data = await response.json();
-    console.log('✅ Service deleted successfully:', data);
     return data;
   } catch (error) {
     console.error('❌ Error deleting service:', error);

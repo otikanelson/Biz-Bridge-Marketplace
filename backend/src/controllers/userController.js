@@ -2,102 +2,36 @@
 import User from '../models/user.js';
 import Service from '../models/service.js';
 
-// @desc    Get user profile by ID (public view)
+// @desc    Get user profile by ID (public view; private fields only for the owner)
 // @route   GET /api/users/:userId
-// @access  Public (but context-aware)
 export const getUserProfile = async (req, res) => {
   try {
     const { userId } = req.params;
-    
-    // Check if user exists
     const user = await User.findById(userId).select('-password');
-    
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: 'User not found'
-      });
+    if (!user || user.isActive === false) {
+      return res.status(404).json({ success: false, message: 'User not found' });
     }
 
-    // Check if this is the user viewing their own profile
-    const isOwnProfile = req.user && req.user._id.toString() === userId;
-    
-    // Increment profile views if it's not the user viewing their own profile
+    const isOwnProfile = !!req.user && req.user._id.toString() === userId;
     if (!isOwnProfile && user.role === 'artisan') {
-      user.profileViews = (user.profileViews || 0) + 1;
-      await user.save();
+      await User.updateOne({ _id: user._id }, { $inc: { 'analytics.profileViews': 1 } });
     }
 
-    // Prepare response based on profile type and ownership
-    let profileData = {
-      _id: user._id,
-      username: user.username,
-      role: user.role,
-      profileImage: user.profileImage,
-      createdAt: user.createdAt,
-      isActive: user.isActive,
-      isVerified: user.isVerified
-    };
-
-    // Add role-specific public information
-    if (user.role === 'customer') {
-      profileData = {
-        ...profileData,
-        fullName: user.fullName
-      };
-    } else if (user.role === 'artisan') {
-      profileData = {
-        ...profileData,
-        contactName: user.contactName,
-        businessName: user.businessName,
-        localGovernmentArea: user.localGovernmentArea,
-        city: user.city,
-        yearEstablished: user.yearEstablished,
-        isCACRegistered: user.isCACRegistered,
-        profileViews: user.profileViews,
-        featuredOrder: user.featuredOrder,
-        isFeatured: user.isFeatured,
-        // Public contact info for artisans (even in public view)
-        phoneNumber: user.phoneNumber,
-        websiteURL: user.websiteURL,
-        address: user.address
-      };
-    }
-
-    // If viewing own profile, include ALL private information
+    const profile = user.getPublicProfile();
     if (isOwnProfile) {
-      profileData = {
-        ...profileData,
-        email: user.email,
-        staffStrength: user.staffStrength,
-        CACDocument: user.CACDocument,
-        lastActive: user.lastActive
-      };
+      Object.assign(profile, { email: user.email, phoneNumber: user.phoneNumber, settings: user.settings });
     }
 
-    // Get user's services if they're an artisan
-    let services = [];
-    if (user.role === 'artisan') {
-      // Show all services for own profile, only active for public view
-      const query = isOwnProfile ? { artisan: userId } : { artisan: userId, isActive: true };
-      services = await Service.find(query).sort({ createdAt: -1 });
-    }
+    const services =
+      user.role === 'artisan'
+        ? await Service.find(isOwnProfile ? { artisan: userId } : { artisan: userId, isActive: true }).sort({ createdAt: -1 })
+        : [];
 
-    res.json({
-      success: true,
-      user: profileData,
-      services,
-      isOwnProfile,
-      context: isOwnProfile ? 'own' : 'public'
-    });
-
+    res.json({ success: true, user: profile, services, isOwnProfile, context: isOwnProfile ? 'own' : 'public' });
   } catch (error) {
-    console.error('Get user profile error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Failed to retrieve user profile',
-      error: error.message
-    });
+    if (error.name === 'CastError') return res.status(404).json({ success: false, message: 'User not found' });
+    console.error('[USERS] Get profile error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to retrieve user profile' });
   }
 };
 
@@ -139,77 +73,54 @@ export const getMyProfile = async (req, res) => {
   }
 };
 
+// Fields each role may change through PUT /api/users/me/profile.
+// Anything else (email, role, verification, featured, analytics, isActive...) is ignored.
+const EDITABLE_FIELDS = {
+  customer: ['fullName', 'customerLocation.lga', 'preferences.favoriteCategories'],
+  artisan: [
+    'contactName', 'businessName', 'businessDescription', 'phoneNumber', 'whatsappNumber',
+    'location.address', 'location.lga',
+    'business.yearEstablished', 'business.staffStrength', 'business.websiteURL',
+    'business.socialMedia.instagram', 'business.socialMedia.facebook', 'business.socialMedia.twitter',
+    'professional.specialties', 'professional.experience', 'professional.certifications',
+    'settings.showPhoneNumber', 'settings.showWhatsApp', 'settings.showAddress',
+  ],
+};
+
+const readPath = (obj, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
+
 // @desc    Update user profile
 // @route   PUT /api/users/me/profile
-// @access  Private
+// @access  Private (not available to the demo account)
 export const updateMyProfile = async (req, res) => {
   try {
-    const userId = req.user._id;
-    const updateData = { ...req.body };
-
-    // Remove sensitive fields that shouldn't be updated via this endpoint
-    delete updateData.password;
-    delete updateData.role;
-    delete updateData._id;
-    delete updateData.createdAt;
-    delete updateData.updatedAt;
-    delete updateData.profileViews;
-    delete updateData.isFeatured;
-    delete updateData.featuredOrder;
-
-    // Validate email format if provided
-    if (updateData.email && !/\S+@\S+\.\S+/.test(updateData.email)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid email format'
-      });
+    const allowed = EDITABLE_FIELDS[req.user.role] || [];
+    const $set = {};
+    for (const path of allowed) {
+      // Accept both nested objects ({ location: { lga } }) and flat keys ({ 'location.lga': ... })
+      const value = path in req.body ? req.body[path] : readPath(req.body, path);
+      if (value !== undefined) $set[path] = value;
+    }
+    // Older forms send these flat names
+    if (req.user.role === 'artisan') {
+      if (req.body.websiteURL !== undefined) $set['business.websiteURL'] = req.body.websiteURL;
+      if (req.body.lga !== undefined) $set['location.lga'] = req.body.lga;
+      if (req.body.address !== undefined) $set['location.address'] = req.body.address;
     }
 
-    // Validate website URL if provided
-    if (updateData.websiteURL && !updateData.websiteURL.match(/^https?:\/\/.+/)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Website URL must start with http:// or https://'
-      });
+    if ($set['business.websiteURL'] && !/^https?:\/\/.+/.test($set['business.websiteURL'])) {
+      return res.status(400).json({ success: false, message: 'Website URL must start with http:// or https://' });
     }
 
-    const updatedUser = await User.findByIdAndUpdate(
-      userId,
-      updateData,
-      { new: true, runValidators: true }
-    ).select('-password');
-
-    if (!updatedUser) {
-      return res.status(404).json({
-        success: false,
-        message: 'User not found'
-      });
-    }
-
-    res.json({
-      success: true,
-      message: 'Profile updated successfully',
-      user: updatedUser
-    });
-
+    const updatedUser = await User.findByIdAndUpdate(req.user._id, { $set }, { new: true, runValidators: true }).select('-password');
+    res.json({ success: true, message: 'Profile updated', user: updatedUser });
   } catch (error) {
-    console.error('Update profile error:', error);
-    
-    // Handle validation errors
     if (error.name === 'ValidationError') {
-      const validationErrors = Object.values(error.errors).map(err => err.message);
-      return res.status(400).json({
-        success: false,
-        message: 'Validation error',
-        errors: validationErrors
-      });
+      const errors = Object.values(error.errors).map((e) => e.message);
+      return res.status(400).json({ success: false, message: errors[0], errors });
     }
-
-    res.status(500).json({
-      success: false,
-      message: 'Failed to update profile',
-      error: error.message
-    });
+    console.error('[USERS] Update profile error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to update profile' });
   }
 };
 
@@ -218,8 +129,7 @@ export const updateMyProfile = async (req, res) => {
 // @access  Private
 export const uploadProfileImage = async (req, res) => {
   try {
-    console.log('📸 Profile image upload request for user:', req.user._id);
-    
+        
     if (!req.file) {
       return res.status(400).json({
         success: false,
@@ -227,13 +137,7 @@ export const uploadProfileImage = async (req, res) => {
       });
     }
 
-    console.log('📸 Uploaded file:', {
-      filename: req.file.filename,
-      path: req.file.path,
-      size: req.file.size,
-      mimetype: req.file.mimetype
-    });
-
+    
     const user = await User.findById(req.user._id);
     if (!user) {
       return res.status(404).json({
@@ -256,14 +160,12 @@ export const uploadProfileImage = async (req, res) => {
       imageUrl = `/uploads/profiles/${req.file.filename}`;
     }
 
-    console.log('📸 Storing image URL:', imageUrl);
-
+    
     // Update user's profile image
     user.profileImage = imageUrl;
     await user.save();
 
-    console.log('✅ Profile image updated successfully');
-
+    
     res.json({
       success: true,
       message: 'Profile image uploaded successfully',
@@ -288,13 +190,11 @@ export const getFeaturedArtisans = async (req, res) => {
   try {
     const { limit = 4 } = req.query;
     
-    console.log('🌟 Getting featured artisans for homepage, limit:', limit);
-    
+        
     // Use the static method from User model
     const featuredArtisans = await User.getFeaturedArtisans(parseInt(limit));
     
-    console.log(`🌟 Found ${featuredArtisans.length} featured artisans`);
-    
+        
     res.json({
       success: true,
       count: featuredArtisans.length,

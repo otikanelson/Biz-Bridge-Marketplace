@@ -1,18 +1,15 @@
-// backend/src/routes/metaRoutes.js
 import express from 'express';
+import { demoLoginEnabled, emailVerificationMode, mailProvider } from '../config/features.js';
 
 const router = express.Router();
 
-/**
- * @desc Get authentication metadata (public)
- * @route GET /api/meta/auth
- * @access Public
- */
+// Public: tells the frontend which auth features to show.
 router.get('/auth', (req, res) => {
   res.json({
     success: true,
-    mailProvider: process.env.MAIL_PROVIDER || 'demo',
-    demoLoginEnabled: process.env.DEMO_LOGIN_ENABLED === 'true',
+    mailProvider: mailProvider(),
+    demoLoginEnabled: demoLoginEnabled(),
+    emailVerification: emailVerificationMode(),
   });
 });
 

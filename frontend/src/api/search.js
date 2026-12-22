@@ -5,7 +5,6 @@ import { API_URL } from './config';
 // Search services for customers (uses the search endpoint)
 export const searchServices = async (searchParams) => {
   try {
-    console.log('🔍 Searching services with params:', searchParams);
     
     const response = await axios.get(`${API_URL}/services/search`, {
       params: {
@@ -18,7 +17,6 @@ export const searchServices = async (searchParams) => {
       }
     });
     
-    console.log('🔍 Search response:', response.data);
     return response.data;
   } catch (error) {
     console.error('🔍 Search error:', error);
@@ -29,7 +27,6 @@ export const searchServices = async (searchParams) => {
 // Get all services (for browse all/homepage)
 export const getAllServices = async (params = {}) => {
   try {
-    console.log('📋 Fetching all services with params:', params);
     
     const response = await axios.get(`${API_URL}/services`, { 
       params: {
@@ -40,7 +37,6 @@ export const getAllServices = async (params = {}) => {
       }
     });
     
-    console.log('📋 All services response:', response.data);
     return response.data;
   } catch (error) {
     console.error('📋 Error fetching services:', error);
@@ -51,13 +47,11 @@ export const getAllServices = async (params = {}) => {
 // Get featured services (for homepage)
 export const getFeaturedServices = async (limit = 6) => {
   try {
-    console.log('⭐ Fetching featured services, limit:', limit);
     
     const response = await axios.get(`${API_URL}/services/featured`, {
       params: { limit }
     });
     
-    console.log('⭐ Featured services response:', response.data);
     return response.data;
   } catch (error) {
     console.error('⭐ Error fetching featured services:', error);
@@ -68,7 +62,6 @@ export const getFeaturedServices = async (limit = 6) => {
 // Get services by category
 export const getServicesByCategory = async (category, params = {}) => {
   try {
-    console.log('🏷️ Fetching services by category:', category);
     
     const response = await axios.get(`${API_URL}/services`, {
       params: {
@@ -80,7 +73,6 @@ export const getServicesByCategory = async (category, params = {}) => {
       }
     });
     
-    console.log('🏷️ Category services response:', response.data);
     return response.data;
   } catch (error) {
     console.error('🏷️ Error fetching category services:', error);
@@ -91,7 +83,6 @@ export const getServicesByCategory = async (category, params = {}) => {
 // Get services by location
 export const getServicesByLocation = async (location, params = {}) => {
   try {
-    console.log('📍 Fetching services by location:', location);
     
     const response = await axios.get(`${API_URL}/services`, {
       params: {
@@ -103,7 +94,6 @@ export const getServicesByLocation = async (location, params = {}) => {
       }
     });
     
-    console.log('📍 Location services response:', response.data);
     return response.data;
   } catch (error) {
     console.error('📍 Error fetching location services:', error);
@@ -114,7 +104,6 @@ export const getServicesByLocation = async (location, params = {}) => {
 // Advanced search with multiple filters
 export const advancedSearch = async (filters) => {
   try {
-    console.log('🔎 Advanced search with filters:', filters);
     
     const response = await axios.get(`${API_URL}/services/search`, {
       params: {
@@ -129,7 +118,6 @@ export const advancedSearch = async (filters) => {
       }
     });
     
-    console.log('🔎 Advanced search response:', response.data);
     return response.data;
   } catch (error) {
     console.error('🔎 Advanced search error:', error);
