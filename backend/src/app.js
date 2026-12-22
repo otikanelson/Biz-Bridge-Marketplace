@@ -21,7 +21,7 @@ import { errorResponder } from './utils/http.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-const DEFAULT_ORIGINS = ['https://biz-bridge-marketplace.vercel.app'];
+const DEFAULT_ORIGINS = ['https://bizzbridge.vercel.app', 'https://biz-bridge-marketplace.vercel.app'];
 const allowedOrigins = () =>
   [...DEFAULT_ORIGINS, process.env.FRONTEND_URL, ...(process.env.ALLOWED_ORIGINS || '').split(',')]
     .map((o) => o && o.trim().replace(/\/$/, ''))
@@ -30,9 +30,13 @@ const allowedOrigins = () =>
 function corsOrigin(origin, callback) {
   if (!origin) return callback(null, true); // curl, server-to-server
   const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-  const isPreview = /^https:\/\/biz-bridge-marketplace[\w-]*\.vercel\.app$/.test(origin);
-  if (isLocal || isPreview || allowedOrigins().includes(origin)) return callback(null, true);
-  callback(Object.assign(new Error('Origin not allowed by CORS'), { status: 403 }));
+  // Production and Vercel preview deployments of the frontend (bizzbridge*.vercel.app, biz-bridge-marketplace*.vercel.app).
+  const isVercelFrontend = /^https:\/\/(bizzbridge|biz-bridge-marketplace)[\w-]*\.vercel\.app$/.test(origin);
+  if (isLocal || isVercelFrontend || allowedOrigins().includes(origin)) return callback(null, true);
+  // Don't throw: an error here turns into a 500 with no CORS headers, which hides the real cause.
+  // Answering without CORS headers lets the browser report a plain CORS block instead.
+  console.warn(`[CORS] Blocked origin ${origin}. Add it to FRONTEND_URL or ALLOWED_ORIGINS.`);
+  callback(null, false);
 }
 
 export function createApp({ connect = true } = {}) {
