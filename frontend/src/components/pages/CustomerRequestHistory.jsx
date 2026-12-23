@@ -212,7 +212,7 @@ const CustomerRequestHistory = () => {
               <div className="flex items-center cursor-pointer py-3" onClick={() => navigate('/')}>
                 <span className="text-red-500 text-5xl select-none font-bold">𐐒</span>
                 <span className="text-white text-4xl select-none font-bold">B</span>
-                <span className="text-red-500 text-2xl select-none font-semibold ml-5">BizBridge</span>
+                <span className="text-red-500 text-2xl select-none font-semibold ml-5">bizzbridge</span>
               </div>
             </div>
           </div>
@@ -240,7 +240,7 @@ const CustomerRequestHistory = () => {
             <div className="flex items-center cursor-pointer py-3" onClick={() => navigate('/')}>
               <span className="text-red-500 text-5xl select-none font-bold">𐐒</span>
               <span className="text-white text-4xl select-none font-bold">B</span>
-              <span className="text-red-500 text-2xl select-none font-semibold ml-5">BizBridge</span>
+              <span className="text-red-500 text-2xl select-none font-semibold ml-5">bizzbridge</span>
             </div>
 
             {/* Navigation */}
