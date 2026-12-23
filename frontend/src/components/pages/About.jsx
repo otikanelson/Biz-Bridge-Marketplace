@@ -81,15 +81,15 @@ const About = () => {
 
       <main className="flex-grow bg-white">
         <div className="container mx-auto px-4 py-12 max-w-4xl">
-          {/* What BizBridge is */}
+          {/* What BizzBridge is */}
           <section className="mb-16">
-            <h1 className="text-4xl font-bold mb-6 text-gray-900">About BizBridge</h1>
+            <h1 className="text-4xl font-bold mb-6 text-gray-900">About BizzBridge</h1>
             <p className="text-lg text-gray-700 mb-6 leading-relaxed">
               {POSITIONING_LINE}
             </p>
             <div className="space-y-4 text-gray-700 leading-relaxed">
               <p>
-                BizBridge explores a specific problem: how can independent artisans in Lagos find trusted customers and manage work without the overhead of a formal business structure? The platform tests pricing models that suit craft work—where every piece is unique and pricing isn't always fixed. It provides simple service requests and auto-generated agreements to give both artisans and customers clarity before work begins.
+                BizzBridge explores a specific problem: how can independent artisans in Lagos find trusted customers and manage work without the overhead of a formal business structure? The platform tests pricing models that suit craft work—where every piece is unique and pricing isn't always fixed. It provides simple service requests and auto-generated agreements to give both artisans and customers clarity before work begins.
               </p>
               <p>
                 It's not a production marketplace with payment processing, insurance, or mediation. It's a working prototype that demonstrates one approach to connecting craft makers with customers locally, with real code you can read, run, and build on.
@@ -99,7 +99,7 @@ const About = () => {
 
           {/* What it demonstrates */}
           <section className="mb-16">
-            <h2 className="text-2xl font-bold mb-6 text-gray-900">What BizBridge demonstrates</h2>
+            <h2 className="text-2xl font-bold mb-6 text-gray-900">What BizzBridge demonstrates</h2>
             <div className="grid md:grid-cols-2 gap-6">
               <div className="bg-gray-50 p-6 rounded-lg">
                 <h3 className="font-semibold text-gray-900 mb-2">Pricing models</h3>
@@ -170,7 +170,7 @@ const About = () => {
             <h2 className="text-lg font-bold text-blue-900 mb-3">Demo & data notice</h2>
             <ul className="space-y-2 text-gray-800 text-sm">
               <li>
-                <strong>This is a demo.</strong> BizBridge does not process payments, handle money, or provide insurance.
+                <strong>This is a demo.</strong> BizzBridge does not process payments, handle money, or provide insurance.
               </li>
               <li>
                 <strong>Sample data:</strong> The database may be reset at any time.
