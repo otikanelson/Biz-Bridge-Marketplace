@@ -218,7 +218,7 @@ const ServicesManagement = () => {
             <div className="flex items-center cursor-pointer py-1" onClick={() => navigate('/')}>
               <span className="text-red-500 text-4xl select-none font-bold">𐐒</span>
               <span className="text-white text-3xl select-none font-bold">B</span>
-              <span className="text-red-500 text-lg select-none font-semibold ml-3">BizBridge</span>
+              <span className="text-red-500 text-lg select-none font-semibold ml-3">bizzbridge</span>
             </div>
 
             {/* Navigation */}
