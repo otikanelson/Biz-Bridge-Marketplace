@@ -266,7 +266,7 @@ const HomePage = () => {
             <div className="max-w-xl mx-auto text-center bg-gray-50 border border-gray-200 rounded-xl px-6 py-10">
               <ServerCrash className="w-10 h-10 mx-auto text-gray-400" />
               <h3 className="mt-3 text-lg font-semibold text-gray-900">
-                {error.kind === 'network' ? 'Can’t reach the BizBridge API right now' : 'The listings didn’t load'}
+                {error.kind === 'network' ? 'Can’t reach the bizzbridge API right now' : 'The listings didn’t load'}
               </h3>
               <p className="mt-1 text-sm text-gray-600">
                 {error.kind === 'network'
@@ -298,7 +298,7 @@ const HomePage = () => {
               <Store className="w-10 h-10 mx-auto text-gray-400" />
               <h3 className="mt-3 text-lg font-semibold text-gray-900">No listings yet</h3>
               <p className="mt-1 text-sm text-gray-600">
-                Be the first artisan to list a service on BizBridge.
+                Be the first artisan to list a service on bizzbridge.
               </p>
               {import.meta.env.DEV && (
                 <p className="mt-3 text-xs text-gray-500">
@@ -402,12 +402,12 @@ const HomePage = () => {
               />
               <div className="md:hidden bg-black/80 text-white p-4">
                 <span className="font-bold font-sans block mb-1">Our Story</span>
-                <p className="font-sans text-sm">BizBridge was born out of a passion for craftsmanship and a vision to empower artisans. In a world where mass production often overshadows individual talent, we saw an opportunity to bring artisans into the spotlight and provide them with a platform to showcase their skills.</p>
+                <p className="font-sans text-sm">bizzbridge was born out of a passion for craftsmanship and a vision to empower artisans. In a world where mass production often overshadows individual talent, we saw an opportunity to bring artisans into the spotlight and provide them with a platform to showcase their skills.</p>
               </div>
               <div className="hidden md:flex absolute inset-0 bg-black bg-opacity-70 text-white items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                 <div className="text-center px-4">
                   <span className='font-bold font-sans'>Our Story</span>
-                  <p className='font-sans'>BizBridge was born out of a passion for craftsmanship and a vision to empower artisans.
+                  <p className='font-sans'>bizzbridge was born out of a passion for craftsmanship and a vision to empower artisans.
                   In a world where mass production often overshadows individual talent, we saw an opportunity to bring artisans into the spotlight and provide them with a platform to showcase their skills.
                   Our journey began with a simple idea: to create a bridge that connects talented artisans with customers who appreciate the value of handmade, bespoke, and high-quality services.
                   </p>
@@ -423,16 +423,16 @@ const HomePage = () => {
               />
               <div className="md:hidden bg-black/80 text-white p-4">
                 <span className="font-bold font-sans block mb-1">Our Mission</span>
-                <p className="font-sans text-sm">Our mission at BizBridge is twofold: support artisans with the tools, resources, and visibility they need to succeed, while alleviating the operational challenges that stand between them and their craft.</p>
+                <p className="font-sans text-sm">Our mission at bizzbridge is twofold: support artisans with the tools, resources, and visibility they need to succeed, while alleviating the operational challenges that stand between them and their craft.</p>
               </div>
               <div className="hidden md:flex absolute inset-0 bg-black bg-opacity-70 text-white items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                 <div className="text-center px-4">
                   <span className='font-bold font-sans'>Our Mission</span>
                   <p className='font-sans'>
-                  Our mission at BizBridge is twofold.
+                  Our mission at bizzbridge is twofold.
                   First, we aim to support and promote artisans by providing them with the tools, resources, and visibility they need to succeed.
                    We understand the challenges that artisans face, from marketing their services to managing their business operations.
-                   BizBridge is designed to alleviate these challenges, allowing artisans to focus on what they do best – creating and perfecting their craft.
+                   bizzbridge is designed to alleviate these challenges, allowing artisans to focus on what they do best – creating and perfecting their craft.
                   </p>
                 </div>
               </div>
@@ -454,7 +454,7 @@ const HomePage = () => {
                   <p className='font-sans'>
                   Our vision is to create a thriving marketplace where artisans can showcase their talents and connect with customers who value quality craftsmanship.
                   We believe in preserving traditional crafts while embracing innovation and creativity.
-                  Through BizBridge, we aim to foster a community that celebrates the art of handmade and supports the growth of artisanal businesses.
+                  Through bizzbridge, we aim to foster a community that celebrates the art of handmade and supports the growth of artisanal businesses.
                   </p>
                 </div>
               </div>
@@ -465,12 +465,12 @@ const HomePage = () => {
           <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
             <div className="border-4 border-red-400 p-6 sm:p-10 md:p-16 text-center">
               <p className="text-sm sm:text-md font-semibold md:text-base">
-                BizBridge is an open-source marketplace concept for Lagos artisans. It explores how flexible pricing, structured service requests and simple agreements could help independent craftspeople find and manage work. It's a working demo built in the open.
+                bizzbridge is an open-source marketplace concept for Lagos artisans. It explores how flexible pricing, structured service requests and simple agreements could help independent craftspeople find and manage work. It's a working demo built in the open.
               </p>
             </div>
             <div className="border-4 border-red-400 p-6 sm:p-10 md:p-16 text-center">
               <p className="text-sm sm:text-md font-semibold md:text-base">
-                Whether you are an artisan looking to expand your reach and grow your business, or a customer in search of high-quality, reliable services, BizBridge is here to help. Join us on this exciting journey and become part of a community that celebrates craftsmanship, creativity, and excellence.
+                Whether you are an artisan looking to expand your reach and grow your business, or a customer in search of high-quality, reliable services, bizzbridge is here to help. Join us on this exciting journey and become part of a community that celebrates craftsmanship, creativity, and excellence.
               </p>
             </div>
           </div>
@@ -517,7 +517,7 @@ const HomePage = () => {
                   <p className='font-sans'>
                   We offer an intuitive and user-friendly interface that makes it easy to find and connect with the right artisan for your needs.
                   Our search and filtering options allow you to browse by service type, location, and customer reviews. We also provide detailed profiles and portfolios so you can make informed decisions.
-                  With BizBridge, you can trust that you are hiring skilled professionals who are passionate about their craft.
+                  With bizzbridge, you can trust that you are hiring skilled professionals who are passionate about their craft.
                   </p>
                 </div>
               </div>
@@ -532,15 +532,15 @@ const HomePage = () => {
               <div className="flex-1">
                 <img
                   src={announcement}
-                  alt="Join BizBridge"
+                  alt="Join bizzbridge"
                   className="w-32 h-32 xs:w-40 xs:h-40 sm:w-52 sm:h-52 md:w-64 md:h-64 mx-auto object-contain"
                 />
               </div>
               <div className="flex-1 text-center md:text-left">
-                <h2 className="text-xl xs:text-2xl sm:text-3xl md:text-4xl font-bold mb-4">Ready to Join BizBridge?</h2>
+                <h2 className="text-xl xs:text-2xl sm:text-3xl md:text-4xl font-bold mb-4">Ready to Join bizzbridge?</h2>
                 <p className="text-sm sm:text-lg md:text-xl mb-6">
                   Whether you're looking to discover amazing crafts or showcase your own skills,
-                  BizBridge is the perfect platform to connect with the artisan community.
+                  bizzbridge is the perfect platform to connect with the artisan community.
                 </p>
               </div>
             </div>
