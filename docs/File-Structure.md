@@ -1,4 +1,4 @@
-# BizBridge Project File Structure
+# bizzbridge Project File Structure
 
 ## Frontend Structure (`frontend/`)
 
@@ -116,7 +116,7 @@ backend/
 ## Root Level Files
 
 ```
-BizBridge-master/
+bizzbridge-master/
 ├── frontend/ 📁
 ├── backend/ 📁
 ├── Biz-Bridge Documentation.md ✅ [EXISTS]
@@ -129,34 +129,37 @@ BizBridge-master/
 ## Import Rules & Conventions
 
 ### ✅ Correct Frontend Imports:
+
 ```javascript
 // Components
-import ImageUpload from '../components/common/ImageUpload';
-import JobSelection from '../components/pages/JobSelection';
-import LocationSelection from '../components/pages/LocationSelection';
-import ServiceRequestForm from '../components/forms/ServiceRequestForm';
+import ImageUpload from "../components/common/ImageUpload";
+import JobSelection from "../components/pages/JobSelection";
+import LocationSelection from "../components/pages/LocationSelection";
+import ServiceRequestForm from "../components/forms/ServiceRequestForm";
 
 // Context
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from "../context/AuthContext";
 
 // Services (Frontend API calls)
-import { createService, getServiceById } from '../services/Services';
+import { createService, getServiceById } from "../services/Services";
 
 // Utils
-import { validateForm } from '../utils/validation';
-import { formatImage } from '../utils/imageUtils';
+import { validateForm } from "../utils/validation";
+import { formatImage } from "../utils/imageUtils";
 ```
 
 ### ❌ NEVER Import from Backend:
+
 ```javascript
 // ❌ WRONG - Never do this
-import { createServiceRequest } from '../../../../backend/src/api/ServiceRequests';
-import { serviceController } from '../../../../backend/src/controllers/serviceController';
+import { createServiceRequest } from "../../../../backend/src/api/ServiceRequests";
+import { serviceController } from "../../../../backend/src/controllers/serviceController";
 ```
 
 ### ✅ Correct Communication Pattern:
+
 ```
-Frontend Component 
+Frontend Component
     ↓ calls
 Frontend Service (e.g., services/Services.js)
     ↓ makes HTTP request to

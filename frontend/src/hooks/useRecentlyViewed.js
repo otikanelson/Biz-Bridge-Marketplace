@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 
-const STORAGE_KEY = 'bizbridge_recently_viewed_v1';
+const STORAGE_KEY = "bizzbridge_recently_viewed_v1";
 const MAX_ITEMS = 10;
 
 /**
@@ -21,7 +21,7 @@ const useRecentlyViewed = () => {
         }
       }
     } catch (error) {
-      console.error('Failed to load recently viewed:', error);
+      console.error("Failed to load recently viewed:", error);
       // Clear corrupted data
       localStorage.removeItem(STORAGE_KEY);
     }
@@ -32,16 +32,16 @@ const useRecentlyViewed = () => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     } catch (error) {
-      console.error('Failed to save recently viewed:', error);
+      console.error("Failed to save recently viewed:", error);
     }
   };
 
   const addRecentlyViewed = (serviceId) => {
-    if (!serviceId || typeof serviceId !== 'string') return;
+    if (!serviceId || typeof serviceId !== "string") return;
 
     setRecentlyViewed((prev) => {
       // Remove if already exists
-      const filtered = prev.filter(id => id !== serviceId);
+      const filtered = prev.filter((id) => id !== serviceId);
       // Add to front
       const updated = [serviceId, ...filtered].slice(0, MAX_ITEMS);
       saveToStorage(updated);
@@ -54,14 +54,14 @@ const useRecentlyViewed = () => {
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch (error) {
-      console.error('Failed to clear recently viewed:', error);
+      console.error("Failed to clear recently viewed:", error);
     }
   };
 
   return {
     recentlyViewed,
     addRecentlyViewed,
-    clearRecentlyViewed
+    clearRecentlyViewed,
   };
 };
 

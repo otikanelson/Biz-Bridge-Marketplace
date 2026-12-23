@@ -1,18 +1,20 @@
-import { useNavigate, useLocation } from 'react-router-dom';
-import { GitBranch } from 'lucide-react';
-import { FaGithub, FaLinkedin } from 'react-icons/fa';
-import { PROJECT, isPlaceholder } from '../../config/credits';
+import { useNavigate, useLocation } from "react-router-dom";
+import { GitBranch } from "lucide-react";
+import { FaGithub, FaLinkedin } from "react-icons/fa";
+import { PROJECT, isPlaceholder } from "../../config/credits";
 
-const Footer = ({ variant = 'full' }) => {
+const Footer = ({ variant = "full" }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  if (variant === 'simple') {
+  if (variant === "simple") {
     return (
       <footer className="bg-black text-white py-8 mt-auto border-t border-gray-800">
         <div className="container mx-auto px-4">
           <div className="text-center">
-            <p className="mb-4 text-sm text-gray-300">BizBridge · Open-source marketplace</p>
+            <p className="mb-4 text-sm text-gray-300">
+              bizzbridge · Open-source marketplace
+            </p>
             {!isPlaceholder(PROJECT.repoUrl) && (
               <div className="mb-4">
                 <a
@@ -27,7 +29,7 @@ const Footer = ({ variant = 'full' }) => {
               </div>
             )}
             <p className="mt-4 text-gray-500 text-xs">
-              © {new Date().getFullYear()} BizBridge · MIT License
+              © {new Date().getFullYear()} bizzbridge · MIT License
             </p>
           </div>
         </div>
@@ -44,11 +46,12 @@ const Footer = ({ variant = 'full' }) => {
           <div>
             <h4 className="font-bold mb-4">About</h4>
             <p className="text-sm text-gray-300 mb-4">
-              BizBridge is an open-source marketplace concept connecting Lagos artisans with customers seeking authentic, handcrafted services.
+              bizzbridge is an open-source marketplace concept connecting Lagos
+              artisans with customers seeking authentic, handcrafted services.
             </p>
-            {location.pathname !== '/about' && (
+            {location.pathname !== "/about" && (
               <button
-                onClick={() => navigate('/about')}
+                onClick={() => navigate("/about")}
                 className="text-red-400 hover:text-red-300 transition text-sm font-semibold"
               >
                 Learn more →
@@ -80,7 +83,9 @@ const Footer = ({ variant = 'full' }) => {
             <div className="space-y-3">
               {/* Otika */}
               <div className="text-sm">
-                <p className="text-gray-200 font-semibold mb-2">Otika Somto Nelson</p>
+                <p className="text-gray-200 font-semibold mb-2">
+                  Otika Somto Nelson
+                </p>
                 <div className="flex gap-3">
                   <a
                     href="https://www.linkedin.com/in/otika-somtochukwu-0318622b2/"
@@ -105,7 +110,9 @@ const Footer = ({ variant = 'full' }) => {
 
               {/* Chukwemeka */}
               <div className="text-sm">
-                <p className="text-gray-200 font-semibold mb-2">Opara Chukwemeka Victor</p>
+                <p className="text-gray-200 font-semibold mb-2">
+                  Opara Chukwemeka Victor
+                </p>
                 <div className="flex gap-3">
                   <a
                     href="https://www.linkedin.com/in/vopara/"
@@ -133,7 +140,10 @@ const Footer = ({ variant = 'full' }) => {
 
         {/* Bottom Footer */}
         <div className="border-t border-gray-800 pt-8 text-center text-gray-400 text-sm">
-          <p>© {new Date().getFullYear()} BizBridge · MIT License · Open-source project</p>
+          <p>
+            © {new Date().getFullYear()} bizzbridge · MIT License · Open-source
+            project
+          </p>
         </div>
       </div>
     </footer>

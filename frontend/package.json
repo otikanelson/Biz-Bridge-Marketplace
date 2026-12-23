@@ -1,5 +1,5 @@
 {
-  "name": "bizbridge-frontend",
+  "name": "bizzbridge-frontend",
   "version": "1.0.0",
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
@@ -17,7 +17,7 @@
   "keywords": [],
   "author": "",
   "license": "MIT",
-  "description": "BizBridge web app",
+  "description": "bizzbridge web app",
   "dependencies": {
     "axios": "^1.8.4",
     "lucide-react": "^1.70.0",

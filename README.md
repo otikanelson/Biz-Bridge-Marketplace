@@ -1,4 +1,4 @@
-# BizBridge
+# bizzbridge
 
 An open-source marketplace concept for artisans in Lagos, Nigeria. Customers browse services, send a request,
 and track it like an online order; artisans accept or decline, and both sides confirm a simple agreement before
@@ -11,7 +11,7 @@ the job starts. It runs on sample data and is built in the open.
 - **Three pricing models per service:** fixed price, tiered (a price per option, e.g. "Cabinet making"), or negotiable (the artisan quotes).
 - **An order lifecycle:** request → artisan accepts or declines → customer confirms an auto-generated sample agreement → customer marks the job complete → review.
 - **Two dashboards:** an "orders" view for customers and a seller view for artisans (new requests, jobs, listings, ratings).
-- **Email verification without an email provider:** codes land in an in-app *Demo inbox*; a real provider can be plugged in as one file.
+- **Email verification without an email provider:** codes land in an in-app _Demo inbox_; a real provider can be plugged in as one file.
 - **A one-click demo account** that can use the whole flow but can't change its identity, and resets on a schedule.
 - **Advert builder:** artisans compose a mini landing page for each service from blocks (banner, features, image + text, gallery).
 - **Lagos-specific data:** LGAs, Naira pricing and local crafts (adire, calabash carving, beadwork…).
@@ -75,32 +75,32 @@ cd frontend && npm run dev                     # app on http://localhost:5174
 
 ### Backend scripts
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` / `npm start` | Run the API (with / without auto-reload) |
-| `npm test` | Integration tests against an in-memory MongoDB (auth, verification, the full order flow, permissions) |
-| `npm run db:seed` | Add sample artisans, services, adverts, reviews and a demo-customer history. Skips if already seeded |
-| `npm run db:seed -- --fresh` | Remove existing sample data, then seed again |
-| `npm run db:seed -- --remove` | Remove all sample data (accounts are flagged `isSample`; real accounts are never touched) |
-| `npm run db:seed -- --demo-only` | Reset the demo customer and give it a fresh history |
-| `npm run demo:setup` | Create the demo customer only |
-| `npm run demo:reset -- --confirm` | Clear the demo customer's activity (dry run without `--confirm`) |
-| `npm run user:verify -- --email you@x.com` | Mark one account's email as verified |
-| `npm run data:purge` | Remove the old pre-2026 seed accounts by email (dry run by default) |
+| Command                                    | What it does                                                                                          |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `npm run dev` / `npm start`                | Run the API (with / without auto-reload)                                                              |
+| `npm test`                                 | Integration tests against an in-memory MongoDB (auth, verification, the full order flow, permissions) |
+| `npm run db:seed`                          | Add sample artisans, services, adverts, reviews and a demo-customer history. Skips if already seeded  |
+| `npm run db:seed -- --fresh`               | Remove existing sample data, then seed again                                                          |
+| `npm run db:seed -- --remove`              | Remove all sample data (accounts are flagged `isSample`; real accounts are never touched)             |
+| `npm run db:seed -- --demo-only`           | Reset the demo customer and give it a fresh history                                                   |
+| `npm run demo:setup`                       | Create the demo customer only                                                                         |
+| `npm run demo:reset -- --confirm`          | Clear the demo customer's activity (dry run without `--confirm`)                                      |
+| `npm run user:verify -- --email you@x.com` | Mark one account's email as verified                                                                  |
+| `npm run data:purge`                       | Remove the old pre-2026 seed accounts by email (dry run by default)                                   |
 
 ### Environment variables (backend)
 
-| Variable | Required | Notes |
-| --- | --- | --- |
-| `MONGO_URI` | yes | MongoDB connection string |
-| `JWT_SECRET` | yes | Any long random string. The server refuses to start without it |
+| Variable                           | Required   | Notes                                                           |
+| ---------------------------------- | ---------- | --------------------------------------------------------------- |
+| `MONGO_URI`                        | yes        | MongoDB connection string                                       |
+| `JWT_SECRET`                       | yes        | Any long random string. The server refuses to start without it  |
 | `FRONTEND_URL` / `ALLOWED_ORIGINS` | production | Origins allowed by CORS (comma-separated for `ALLOWED_ORIGINS`) |
-| `EMAIL_VERIFICATION` | no | `required` (default) or `off` to skip codes entirely |
-| `MAIL_PROVIDER` | no | `demo` (default: in-app inbox) or `console` |
-| `DEMO_LOGIN_ENABLED` | no | `true` shows the "Try as a customer" button |
-| `DEMO_CUSTOMER_EMAIL` | no | Defaults to `demo.customer@bizbridge.local` |
-| `CRON_SECRET` | no | Enables `GET /api/internal/demo-reset` for a daily Vercel Cron |
-| `SEED_PASSWORD` | no | Password for sample accounts; random if unset |
+| `EMAIL_VERIFICATION`               | no         | `required` (default) or `off` to skip codes entirely            |
+| `MAIL_PROVIDER`                    | no         | `demo` (default: in-app inbox) or `console`                     |
+| `DEMO_LOGIN_ENABLED`               | no         | `true` shows the "Try as a customer" button                     |
+| `DEMO_CUSTOMER_EMAIL`              | no         | Defaults to `demo.customer@bizzbridge.local`                    |
+| `CRON_SECRET`                      | no         | Enables `GET /api/internal/demo-reset` for a daily Vercel Cron  |
+| `SEED_PASSWORD`                    | no         | Password for sample accounts; random if unset                   |
 
 Frontend: `VITE_API_BASE_URL` (e.g. `http://localhost:5000/api`).
 
@@ -125,13 +125,13 @@ and set `MAIL_PROVIDER=<name>`.
 
 ## API overview
 
-| Area | Endpoints |
-| --- | --- |
-| Auth | `POST /api/auth/register/customer`, `/register/artisan`, `/login`, `/demo-login`, `/verify-email`, `/resend-verification` · `GET /api/auth/me` |
-| Services | `GET /api/services?search=&category=&location=&sort=price_low\|price_high\|rating\|newest` · `GET /api/services/:id` · artisan CRUD |
-| Requests | `POST /api/service-requests` · `GET /mine` · `GET /inbox` · `POST /:id/accept` · `/:id/decline` · `/:id/cancel` |
-| Bookings | `GET /api/bookings/mine` · `GET /work` · `GET /:id` · `POST /:id/confirm` · `/:id/complete` · `/:id/cancel` · `/:id/review` |
-| Dashboard | `GET /api/dashboard/summary` (counts, items needing attention, rating) |
+| Area      | Endpoints                                                                                                                                      |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth      | `POST /api/auth/register/customer`, `/register/artisan`, `/login`, `/demo-login`, `/verify-email`, `/resend-verification` · `GET /api/auth/me` |
+| Services  | `GET /api/services?search=&category=&location=&sort=price_low\|price_high\|rating\|newest` · `GET /api/services/:id` · artisan CRUD            |
+| Requests  | `POST /api/service-requests` · `GET /mine` · `GET /inbox` · `POST /:id/accept` · `/:id/decline` · `/:id/cancel`                                |
+| Bookings  | `GET /api/bookings/mine` · `GET /work` · `GET /:id` · `POST /:id/confirm` · `/:id/complete` · `/:id/cancel` · `/:id/review`                    |
+| Dashboard | `GET /api/dashboard/summary` (counts, items needing attention, rating)                                                                         |
 
 ## Deployment (Vercel)
 

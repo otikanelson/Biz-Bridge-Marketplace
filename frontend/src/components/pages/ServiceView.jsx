@@ -1,25 +1,25 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import useScrollToTop from '../../hooks/useScrollToTop';
-import ServiceRequestForm from '../../components/forms/ServiceRequestForm';
-import AdvertContent from '../service/AdvertContent';
-import useRecentlyViewed from '../../hooks/useRecentlyViewed';
-import { API_URL } from '../../api/config';
-import StoreHeader from '../layout/StoreHeader';
-import { useToast } from '../ui/Toast';
-import { PLACEHOLDER_IMAGE } from '../../utils/placeholder';
+import React, { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import useScrollToTop from "../../hooks/useScrollToTop";
+import ServiceRequestForm from "../../components/forms/ServiceRequestForm";
+import AdvertContent from "../service/AdvertContent";
+import useRecentlyViewed from "../../hooks/useRecentlyViewed";
+import { API_URL } from "../../api/config";
+import StoreHeader from "../layout/StoreHeader";
+import { useToast } from "../ui/Toast";
+import { PLACEHOLDER_IMAGE } from "../../utils/placeholder";
 
 // API function to get service by ID
 const getServiceById = async (serviceId) => {
   try {
     const response = await fetch(`${API_URL}/services/${serviceId}`);
     if (!response.ok) {
-      throw new Error('Service not found');
+      throw new Error("Service not found");
     }
     return await response.json();
   } catch (error) {
-        throw error;
+    throw error;
   }
 };
 
@@ -27,35 +27,68 @@ function ServiceView() {
   useScrollToTop();
   const { serviceId } = useParams();
   const navigate = useNavigate();
-  const { isAuthenticated, userType, logout, isEmailVerified, emailVerificationRequired } = useAuth();
+  const {
+    isAuthenticated,
+    userType,
+    logout,
+    isEmailVerified,
+    emailVerificationRequired,
+  } = useAuth();
   const toast = useToast();
   const { addRecentlyViewed } = useRecentlyViewed();
-  
+
   const [service, setService] = useState(null);
   const [artisan, setArtisan] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [showRequestForm, setShowRequestForm] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-  
+
   // Navbar search state
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('');
-  const [selectedLocation, setSelectedLocation] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedLocation, setSelectedLocation] = useState("");
 
   // Categories and locations for search
   const categories = [
-    'Woodworking', 'Pottery', 'Jewelry Making', 'Textile Art', 
-    'Leathercraft', 'Metalwork', 'Basket Weaving', 'Beadwork',
-    'Calabash Decoration', 'Glass Blowing', 'Leather Shoes', 'Embroidery',
-    'Soap Making', 'Candle Making', 'Hair Braiding & Styling'
+    "Woodworking",
+    "Pottery",
+    "Jewelry Making",
+    "Textile Art",
+    "Leathercraft",
+    "Metalwork",
+    "Basket Weaving",
+    "Beadwork",
+    "Calabash Decoration",
+    "Glass Blowing",
+    "Leather Shoes",
+    "Embroidery",
+    "Soap Making",
+    "Candle Making",
+    "Hair Braiding & Styling",
   ];
 
   const locations = [
-    'Agege', 'Ajeromi-Ifelodun', 'Alimosho', 'Amuwo-Odofin', 'Badagry',
-    'Epe', 'Eti-Osa', 'Ibeju-Lekki', 'Ifako-Ijaiye', 'Ikeja',
-    'Ikorodu', 'Kosofe', 'Lagos Island', 'Lagos Mainland', 'Mushin',
-    'Ojo', 'Oshodi-Isolo', 'Shomolu', 'Surulere', 'Yaba'
+    "Agege",
+    "Ajeromi-Ifelodun",
+    "Alimosho",
+    "Amuwo-Odofin",
+    "Badagry",
+    "Epe",
+    "Eti-Osa",
+    "Ibeju-Lekki",
+    "Ifako-Ijaiye",
+    "Ikeja",
+    "Ikorodu",
+    "Kosofe",
+    "Lagos Island",
+    "Lagos Mainland",
+    "Mushin",
+    "Ojo",
+    "Oshodi-Isolo",
+    "Shomolu",
+    "Surulere",
+    "Yaba",
   ];
 
   // Fetch service data
@@ -63,27 +96,26 @@ function ServiceView() {
     const fetchServiceData = async () => {
       try {
         setIsLoading(true);
-        
+
         const response = await getServiceById(serviceId);
-        
+
         if (response && response.success && response.service) {
           setService(response.service);
           setArtisan(response.service.artisan);
-          
+
           // Track in recently viewed
           addRecentlyViewed(serviceId);
-          
         } else {
-          throw new Error('Service not found');
+          throw new Error("Service not found");
         }
       } catch (err) {
-        console.error('❌ ServiceView: Error fetching service:', err);
-        setError(err.message || 'Failed to load service details');
+        console.error("❌ ServiceView: Error fetching service:", err);
+        setError(err.message || "Failed to load service details");
       } finally {
         setIsLoading(false);
       }
     };
-    
+
     if (serviceId) {
       fetchServiceData();
     }
@@ -92,46 +124,47 @@ function ServiceView() {
   // Handle navbar search
   const handleSearch = () => {
     const searchParams = new URLSearchParams();
-    
+
     if (searchQuery && searchQuery.trim()) {
-      searchParams.set('search', searchQuery.trim());
+      searchParams.set("search", searchQuery.trim());
     }
-    if (selectedCategory && selectedCategory !== '') {
-      searchParams.set('category', selectedCategory);
+    if (selectedCategory && selectedCategory !== "") {
+      searchParams.set("category", selectedCategory);
     }
-    if (selectedLocation && selectedLocation !== '') {
-      searchParams.set('location', selectedLocation);
+    if (selectedLocation && selectedLocation !== "") {
+      searchParams.set("location", selectedLocation);
     }
-    
+
     const queryString = searchParams.toString();
-    navigate(queryString ? `/services?${queryString}` : '/services');
+    navigate(queryString ? `/services?${queryString}` : "/services");
   };
 
   // Handle service request
   const handleRequestQuote = () => {
     if (!isAuthenticated) {
-      navigate('/login', { state: { from: `/services/${serviceId}` } });
+      navigate("/login", { state: { from: `/services/${serviceId}` } });
       return;
     }
-    if (userType !== 'customer') {
-      toast.error('Requests are sent from customer accounts. Log in as a customer to request this service.');
+    if (userType !== "customer") {
+      toast.error(
+        "Requests are sent from customer accounts. Log in as a customer to request this service.",
+      );
       return;
     }
     if (emailVerificationRequired && !isEmailVerified) {
-      navigate('/verify-email', { state: { from: `/services/${serviceId}` } });
+      navigate("/verify-email", { state: { from: `/services/${serviceId}` } });
       return;
     }
     setShowRequestForm(true);
   };
 
-
   const handleLogout = () => {
     logout();
-    navigate('/');
+    navigate("/");
   };
 
-    const handleKeyPress = (e) => {
-    if (e.key === 'Enter') {
+  const handleKeyPress = (e) => {
+    if (e.key === "Enter") {
       handleSearch();
     }
   };
@@ -139,28 +172,28 @@ function ServiceView() {
   // Get service image URL with proper path construction
   const getServiceImageUrl = (imagePath) => {
     if (!imagePath) return PLACEHOLDER_IMAGE;
-    if (imagePath.startsWith('http')) return imagePath;
-    return `${API_URL.replace('/api', '')}${imagePath}`;
+    if (imagePath.startsWith("http")) return imagePath;
+    return `${API_URL.replace("/api", "")}${imagePath}`;
   };
 
   // Get artisan profile image URL
   const getProfileImageUrl = (imagePath) => {
     if (!imagePath) return PLACEHOLDER_IMAGE;
-    if (imagePath.startsWith('http')) return imagePath;
-    return `${API_URL.replace('/api', '')}${imagePath}`;
+    if (imagePath.startsWith("http")) return imagePath;
+    return `${API_URL.replace("/api", "")}${imagePath}`;
   };
 
   // Get all service images
   const getServiceImages = () => {
     if (!service) return [PLACEHOLDER_IMAGE];
-    
+
     const images = service.images || [];
     if (images.length === 0 && service.image) {
       return [getServiceImageUrl(service.image)];
     }
-    
-    return images.length > 0 
-      ? images.map(img => getServiceImageUrl(img))
+
+    return images.length > 0 ?
+        images.map((img) => getServiceImageUrl(img))
       : [PLACEHOLDER_IMAGE];
   };
 
@@ -170,7 +203,9 @@ function ServiceView() {
       return (
         <div className="bg-gray-50 rounded-lg p-4">
           <h3 className="text-lg font-medium text-gray-900 mb-2">Pricing</h3>
-          <div className="text-xl font-bold text-gray-900">Contact for Pricing</div>
+          <div className="text-xl font-bold text-gray-900">
+            Contact for Pricing
+          </div>
           <p className="text-sm text-gray-600">Custom quote required</p>
         </div>
       );
@@ -179,50 +214,61 @@ function ServiceView() {
     const { pricing } = service;
 
     switch (pricing.type) {
-      case 'fixed':
+      case "fixed":
         return (
           <div className="bg-green-50 rounded-lg p-4 border border-green-200">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-medium text-gray-900">Fixed Pricing</h3>
+              <h3 className="text-lg font-medium text-gray-900">
+                Fixed Pricing
+              </h3>
               <span className="px-2 py-1 bg-green-100 text-green-800 text-xs font-medium rounded-full">
                 Fixed Price
               </span>
             </div>
             <div className="text-2xl font-bold text-gray-900 mb-1">
-              ₦{pricing.basePrice ? Number(pricing.basePrice).toLocaleString() : 'Contact for pricing'}
+              ₦
+              {pricing.basePrice ?
+                Number(pricing.basePrice).toLocaleString()
+              : "Contact for pricing"}
             </div>
             <p className="text-sm text-gray-600">
-              Duration: {pricing.baseDuration || 'To be discussed'}
+              Duration: {pricing.baseDuration || "To be discussed"}
             </p>
           </div>
         );
 
-      case 'negotiate':
+      case "negotiate":
         return (
           <div className="bg-orange-50 rounded-lg p-4 border border-orange-200">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-medium text-gray-900">Negotiable Pricing</h3>
+              <h3 className="text-lg font-medium text-gray-900">
+                Negotiable Pricing
+              </h3>
               <span className="px-2 py-1 bg-orange-100 text-orange-800 text-xs font-medium rounded-full">
                 Negotiable
               </span>
             </div>
-            <div className="text-xl font-bold text-gray-900 mb-1">Contact for Pricing</div>
+            <div className="text-xl font-bold text-gray-900 mb-1">
+              Contact for Pricing
+            </div>
             <p className="text-sm text-gray-600">
               Price will be negotiated based on your specific requirements
             </p>
           </div>
         );
 
-      case 'categorized':
+      case "categorized":
         const categories = pricing.categories || [];
-        const prices = categories.map(cat => cat.price).filter(Boolean);
+        const prices = categories.map((cat) => cat.price).filter(Boolean);
         const minPrice = prices.length > 0 ? Math.min(...prices) : null;
         const maxPrice = prices.length > 0 ? Math.max(...prices) : null;
 
         return (
           <div className="bg-purple-50 rounded-lg p-4 border border-purple-200">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-medium text-gray-900">Category-Based Pricing</h3>
+              <h3 className="text-lg font-medium text-gray-900">
+                Category-Based Pricing
+              </h3>
               <div className="flex items-center space-x-2">
                 <span className="px-2 py-1 bg-purple-100 text-purple-800 text-xs font-medium rounded-full">
                   Categories
@@ -232,42 +278,52 @@ function ServiceView() {
                 </span>
               </div>
             </div>
-            
-            {minPrice && maxPrice ? (
+
+            {minPrice && maxPrice ?
               <div className="text-2xl font-bold text-gray-900 mb-1">
-                {minPrice === maxPrice 
-                  ? `₦${minPrice.toLocaleString()}`
-                  : `₦${minPrice.toLocaleString()} - ₦${maxPrice.toLocaleString()}`
+                {minPrice === maxPrice ?
+                  `₦${minPrice.toLocaleString()}`
+                : `₦${minPrice.toLocaleString()} - ₦${maxPrice.toLocaleString()}`
                 }
               </div>
-            ) : (
-              <div className="text-xl font-bold text-gray-900 mb-1">Contact for Pricing</div>
-            )}
-            
+            : <div className="text-xl font-bold text-gray-900 mb-1">
+                Contact for Pricing
+              </div>
+            }
+
             <p className="text-sm text-gray-600 mb-3">
               {categories.length} categories available with fixed pricing
             </p>
 
             {/* Category List */}
             <div className="space-y-2">
-              <h4 className="text-sm font-medium text-gray-700">Available Categories:</h4>
+              <h4 className="text-sm font-medium text-gray-700">
+                Available Categories:
+              </h4>
               {categories.slice(0, 3).map((category, index) => (
-                <div key={index} className="flex justify-between items-center text-sm">
+                <div
+                  key={index}
+                  className="flex justify-between items-center text-sm"
+                >
                   <span className="text-gray-700">{category.name}</span>
                   <span className="font-medium text-gray-900">
-                    ₦{Number(category.price).toLocaleString()} - {category.duration}
+                    ₦{Number(category.price).toLocaleString()} -{" "}
+                    {category.duration}
                   </span>
                 </div>
               ))}
               {categories.length > 3 && (
-                <p className="text-xs text-gray-500">+{categories.length - 3} more categories</p>
+                <p className="text-xs text-gray-500">
+                  +{categories.length - 3} more categories
+                </p>
               )}
             </div>
 
             {/* Enhanced Protection Notice */}
             <div className="mt-3 p-2 bg-blue-50 border border-blue-200 rounded">
               <p className="text-xs text-blue-800">
-                <strong>Enhanced Protection:</strong> Category prices are fixed and protected by BizBridge's dispute resolution system.
+                <strong>Enhanced Protection:</strong> Category prices are fixed
+                and protected by bizzbridge's dispute resolution system.
               </p>
             </div>
           </div>
@@ -277,7 +333,9 @@ function ServiceView() {
         return (
           <div className="bg-gray-50 rounded-lg p-4">
             <h3 className="text-lg font-medium text-gray-900 mb-2">Pricing</h3>
-            <div className="text-xl font-bold text-gray-900">Contact for Pricing</div>
+            <div className="text-xl font-bold text-gray-900">
+              Contact for Pricing
+            </div>
             <p className="text-sm text-gray-600">Custom quote required</p>
           </div>
         );
@@ -287,8 +345,8 @@ function ServiceView() {
   // Handle successful request creation
   const handleRequestSuccess = () => {
     setShowRequestForm(false);
-    toast.success('Request sent. The artisan has 7 days to respond.');
-    navigate('/dashboard?filter=open');
+    toast.success("Request sent. The artisan has 7 days to respond.");
+    navigate("/dashboard?filter=open");
   };
 
   if (isLoading) {
@@ -307,10 +365,12 @@ function ServiceView() {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <div className="text-red-600 text-6xl mb-4">⚠️</div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Service Not Found</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">
+            Service Not Found
+          </h2>
           <p className="text-gray-600 mb-4">{error}</p>
           <button
-            onClick={() => navigate('/services')}
+            onClick={() => navigate("/services")}
             className="bg-red-500 text-white px-6 py-2 rounded-lg hover:bg-red-600 transition"
           >
             Browse Services
@@ -332,7 +392,10 @@ function ServiceView() {
           {/* Breadcrumb */}
           <div className="mb-6">
             <nav className="text-sm">
-              <span onClick={() => navigate('/services')} className="text-red-600 hover:text-red-800 cursor-pointer">
+              <span
+                onClick={() => navigate("/services")}
+                className="text-red-600 hover:text-red-800 cursor-pointer"
+              >
                 Services
               </span>
               <span className="mx-2 text-gray-400">/</span>
@@ -356,18 +419,30 @@ function ServiceView() {
                       e.target.src = PLACEHOLDER_IMAGE;
                     }}
                   />
-                  
+
                   {/* Image Navigation */}
                   {serviceImages.length > 1 && (
                     <>
                       <button
-                        onClick={() => setSelectedImageIndex(selectedImageIndex > 0 ? selectedImageIndex - 1 : serviceImages.length - 1)}
+                        onClick={() =>
+                          setSelectedImageIndex(
+                            selectedImageIndex > 0 ?
+                              selectedImageIndex - 1
+                            : serviceImages.length - 1,
+                          )
+                        }
                         className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 text-white p-2 rounded-full hover:bg-opacity-75"
                       >
                         ←
                       </button>
                       <button
-                        onClick={() => setSelectedImageIndex(selectedImageIndex < serviceImages.length - 1 ? selectedImageIndex + 1 : 0)}
+                        onClick={() =>
+                          setSelectedImageIndex(
+                            selectedImageIndex < serviceImages.length - 1 ?
+                              selectedImageIndex + 1
+                            : 0,
+                          )
+                        }
                         className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 text-white p-2 rounded-full hover:bg-opacity-75"
                       >
                         →
@@ -385,7 +460,9 @@ function ServiceView() {
                         src={image}
                         alt={`${service?.title} ${index + 1}`}
                         className={`w-16 h-16 object-cover rounded cursor-pointer ${
-                          index === selectedImageIndex ? 'ring-2 ring-red-500' : ''
+                          index === selectedImageIndex ?
+                            "ring-2 ring-red-500"
+                          : ""
                         }`}
                         onClick={() => setSelectedImageIndex(index)}
                         onError={(e) => {
@@ -398,8 +475,10 @@ function ServiceView() {
 
                 {/* Artisan Information - Below Image */}
                 <div className="p-6 border-t border-gray-200">
-                  <h3 className="text-sm font-medium text-gray-600 mb-3">Service Provider</h3>
-                  
+                  <h3 className="text-sm font-medium text-gray-600 mb-3">
+                    Service Provider
+                  </h3>
+
                   <div className="flex items-center space-x-4 mb-4">
                     <img
                       src={getProfileImageUrl(artisan?.profileImage)}
@@ -413,13 +492,30 @@ function ServiceView() {
                       <h4 className="font-semibold text-gray-900 text-lg">
                         {artisan?.businessName || artisan?.contactName}
                       </h4>
-                      <p className="text-sm text-gray-600">{artisan?.contactName}</p>
+                      <p className="text-sm text-gray-600">
+                        {artisan?.contactName}
+                      </p>
                       <div className="flex items-center text-sm text-gray-500 mt-1">
-                        <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <svg
+                          className="w-4 h-4 mr-1"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                          />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                          />
                         </svg>
-                        {artisan?.location?.lga || 'Lagos'}
+                        {artisan?.location?.lga || "Lagos"}
                       </div>
                     </div>
                     <button
@@ -436,14 +532,30 @@ function ServiceView() {
               <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
                 <div className="flex items-start">
                   <div className="text-yellow-600">
-                    <svg className="w-6 h-6 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    <svg
+                      className="w-6 h-6 mt-0.5"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                        clipRule="evenodd"
+                      />
                     </svg>
                   </div>
                   <div className="ml-3">
-                    <h3 className="text-sm font-medium text-yellow-800">Important Payment Notice</h3>
+                    <h3 className="text-sm font-medium text-yellow-800">
+                      Important Payment Notice
+                    </h3>
                     <div className="text-sm text-yellow-700 mt-1">
-                      <p><strong>BizBridge does not process payments.</strong> All payment arrangements and transactions are made directly between you and the artisan. We facilitate connections and provide dispute resolution support where applicable.</p>
+                      <p>
+                        <strong>bizzbridge does not process payments.</strong>{" "}
+                        All payment arrangements and transactions are made
+                        directly between you and the artisan. We facilitate
+                        connections and provide dispute resolution support where
+                        applicable.
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -456,13 +568,28 @@ function ServiceView() {
               <div className="bg-white rounded-lg shadow-sm p-6">
                 <div className="flex items-start justify-between mb-4">
                   <div>
-                    <h1 className="text-2xl font-bold text-gray-900 mb-2">{service?.title}</h1>
+                    <h1 className="text-2xl font-bold text-gray-900 mb-2">
+                      {service?.title}
+                    </h1>
                     {service?.isSample && (
-                      <p className="text-xs text-gray-500 mb-2">Sample listing created for this demo. The artisan and reviews are not real.</p>
+                      <p className="text-xs text-gray-500 mb-2">
+                        Sample listing created for this demo. The artisan and
+                        reviews are not real.
+                      </p>
                     )}
                     <div className="flex items-center text-sm text-gray-600">
-                      <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                      <svg
+                        className="w-4 h-4 mr-1"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
+                        />
                       </svg>
                       {service?.category}
                     </div>
@@ -471,20 +598,31 @@ function ServiceView() {
 
                 {/* Service Description */}
                 <div className="mb-6">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Description</h3>
-                  <p className="text-gray-700 leading-relaxed">{service?.description}</p>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                    Description
+                  </h3>
+                  <p className="text-gray-700 leading-relaxed">
+                    {service?.description}
+                  </p>
                 </div>
 
                 {/* Service Locations */}
                 {service?.locations && service.locations.length > 0 && (
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">Service Areas</h3>
+                    <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                      Service Areas
+                    </h3>
                     <div className="flex flex-wrap gap-2">
                       {service.locations.map((location, index) => (
-                        <span key={index} className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">
+                        <span
+                          key={index}
+                          className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm"
+                        >
                           {location.name || location.lga || location}
-                          {location.type === 'locality' && location.lga && (
-                            <span className="text-gray-500 ml-1">({location.lga})</span>
+                          {location.type === "locality" && location.lga && (
+                            <span className="text-gray-500 ml-1">
+                              ({location.lga})
+                            </span>
                           )}
                         </span>
                       ))}
@@ -502,19 +640,23 @@ function ServiceView() {
                   onClick={handleRequestQuote}
                   className="w-full bg-red-500 text-white py-3 px-6 rounded-lg font-medium hover:bg-red-600 transition"
                 >
-                  {service?.pricing?.type === 'negotiate' ? 'Request Quote' : 'Request This Service'}
+                  {service?.pricing?.type === "negotiate" ?
+                    "Request Quote"
+                  : "Request This Service"}
                 </button>
               </div>
 
               {/* Platform Responsibility Notice */}
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <h4 className="text-sm font-medium text-blue-800 mb-1">Platform Support</h4>
+                <h4 className="text-sm font-medium text-blue-800 mb-1">
+                  Platform Support
+                </h4>
                 <p className="text-xs text-blue-700">
-                  {service?.pricing?.type === 'categorized' 
-                    ? 'Enhanced dispute resolution and price protection available for this service.'
-                    : service?.pricing?.type === 'fixed'
-                    ? 'Basic dispute mediation available based on agreed terms.'
-                    : 'Platform facilitates communication only - all negotiations between parties.'
+                  {service?.pricing?.type === "categorized" ?
+                    "Enhanced dispute resolution and price protection available for this service."
+                  : service?.pricing?.type === "fixed" ?
+                    "Basic dispute mediation available based on agreed terms."
+                  : "Platform facilitates communication only - all negotiations between parties."
                   }
                 </p>
               </div>
@@ -522,19 +664,22 @@ function ServiceView() {
           </div>
 
           {/* Advert Section - "From the artisan" */}
-          {service?.richContent && service.richContent.enabled && service.richContent.blocks && service.richContent.blocks.length > 0 && (
-            <div className="mt-12">
-              <div className="border-t border-gray-200 pt-8 mb-8">
-                <h2 className="text-3xl font-extrabold tracking-tight text-gray-900 mb-2">
-                  From the artisan
-                </h2>
-                <p className="text-gray-600 text-sm">
-                  Learn more about this service and what makes it special
-                </p>
+          {service?.richContent &&
+            service.richContent.enabled &&
+            service.richContent.blocks &&
+            service.richContent.blocks.length > 0 && (
+              <div className="mt-12">
+                <div className="border-t border-gray-200 pt-8 mb-8">
+                  <h2 className="text-3xl font-extrabold tracking-tight text-gray-900 mb-2">
+                    From the artisan
+                  </h2>
+                  <p className="text-gray-600 text-sm">
+                    Learn more about this service and what makes it special
+                  </p>
+                </div>
+                <AdvertContent blocks={service.richContent.blocks} />
               </div>
-              <AdvertContent blocks={service.richContent.blocks} />
-            </div>
-          )}
+            )}
         </div>
       </div>
 

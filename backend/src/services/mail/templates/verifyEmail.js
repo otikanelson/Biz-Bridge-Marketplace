@@ -3,19 +3,19 @@
  */
 
 export function getVerifyEmailTemplate(name, code) {
-  const subject = 'Your BizBridge verification code';
+  const subject = "Your bizzbridge verification code";
 
   const text = `
 Hello ${name},
 
-Your BizBridge verification code is:
+Your bizzbridge verification code is:
 
 ${code}
 
 This code expires in 10 minutes. If you didn't request this code, please ignore this email.
 
 Best regards,
-BizBridge (demo project)
+bizzbridge (demo project)
   `.trim();
 
   const html = `
@@ -109,13 +109,13 @@ BizBridge (demo project)
 <body>
   <div class="container">
     <div class="header">
-      <div class="logo">BizBridge</div>
+      <div class="logo">bizzbridge</div>
     </div>
     
     <div class="content">
       <h1>Verify Your Email</h1>
       <p>Hi ${name},</p>
-      <p>Thank you for signing up with BizBridge! To complete your registration, please enter the verification code below.</p>
+      <p>Thank you for signing up with bizzbridge! To complete your registration, please enter the verification code below.</p>
       
       <div class="code-box">
         <div class="code">${code}</div>
@@ -132,8 +132,8 @@ BizBridge (demo project)
     </div>
     
     <div class="footer">
-      <p>&copy; ${new Date().getFullYear()} BizBridge. All rights reserved.</p>
-      <p>This is a demo project. BizBridge does not send real emails.</p>
+      <p>&copy; ${new Date().getFullYear()} bizzbridge. All rights reserved.</p>
+      <p>This is a demo project. bizzbridge does not send real emails.</p>
     </div>
   </div>
 </body>

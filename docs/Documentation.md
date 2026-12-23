@@ -1,20 +1,22 @@
-# BizBridge - Connecting Skilled Artisans with Quality-Conscious Customers
+# bizzbridge - Connecting Skilled Artisans with Quality-Conscious Customers
 
 ## 🎯 Project Overview
 
-BizBridge is a revolutionary marketplace platform that bridges the gap between talented Nigerian artisans and customers seeking authentic, handcrafted products and services. Built with modern web technologies, the platform empowers local craftspeople to showcase their skills while providing customers with access to unique, high-quality artisanal services.
+bizzbridge is a revolutionary marketplace platform that bridges the gap between talented Nigerian artisans and customers seeking authentic, handcrafted products and services. Built with modern web technologies, the platform empowers local craftspeople to showcase their skills while providing customers with access to unique, high-quality artisanal services.
 
 ## 🚀 Business Pitch
 
 ### The Problem We're Solving
 
 In Nigeria's vibrant artisan ecosystem, talented craftspeople struggle with:
+
 - **Limited Market Reach**: Traditional artisans can only serve local customers
 - **Lack of Digital Presence**: Many skilled artisans have no online visibility
 - **Inconsistent Income**: Difficulty finding consistent client base
 - **Manual Processes**: Time-consuming manual booking and communication
 
 Meanwhile, customers face challenges finding:
+
 - **Authentic Craftsmanship**: Quality artisans are hard to discover
 - **Reliable Service Providers**: No centralized platform for vetting artisans
 - **Transparent Pricing**: Unclear pricing and service expectations
@@ -22,9 +24,10 @@ Meanwhile, customers face challenges finding:
 
 ### Our Solution
 
-BizBridge creates a **comprehensive digital marketplace** that transforms how artisans and customers connect:
+bizzbridge creates a **comprehensive digital marketplace** that transforms how artisans and customers connect:
 
 #### For Artisans 🎨
+
 - **Professional Digital Storefront**: Showcase services with rich media and descriptions
 - **Featured Placement**: Premium visibility through admin-curated featured listings
 - **Streamlined Service Management**: Easy-to-use dashboard for managing offerings
@@ -32,6 +35,7 @@ BizBridge creates a **comprehensive digital marketplace** that transforms how ar
 - **Business Growth Tools**: Analytics and insights to grow their craft business
 
 #### For Customers 👥
+
 - **Curated Marketplace**: Browse verified, high-quality artisan services
 - **Advanced Search & Filtering**: Find exactly what you need by location, category, price
 - **Transparent Booking**: Clear pricing, reviews, and secure booking process
@@ -41,6 +45,7 @@ BizBridge creates a **comprehensive digital marketplace** that transforms how ar
 ### Market Opportunity
 
 The Nigerian handicrafts market represents a **₦2.3 trillion opportunity** with:
+
 - **40+ million** skilled artisans across traditional crafts
 - **Growing middle class** seeking authentic, locally-made products
 - **Digital adoption surge** post-COVID accelerating online marketplace usage
@@ -74,12 +79,14 @@ The Nigerian handicrafts market represents a **₦2.3 trillion opportunity** wit
 ## 🏗 Technical Architecture
 
 ### Frontend Components
+
 - **Customer Interface**: Service discovery, booking, and account management
 - **Artisan Dashboard**: Service management, booking tracking, profile customization
 - **Admin Panel**: Featured artisan management, platform oversight
 - **Responsive Design**: Mobile-first approach for accessibility
 
 ### Backend Services
+
 - **User Management**: Customer, artisan, and admin authentication
 - **Service CRUD**: Complete service lifecycle management
 - **Booking System**: End-to-end booking workflow
@@ -87,6 +94,7 @@ The Nigerian handicrafts market represents a **₦2.3 trillion opportunity** wit
 - **Search & Discovery**: Advanced filtering and search capabilities
 
 ### Database Schema
+
 - **Users**: Multi-role user system (customers, artisans, admins)
 - **Services**: Rich service listings with media and metadata
 - **Bookings**: Complete booking transaction records
@@ -95,18 +103,21 @@ The Nigerian handicrafts market represents a **₦2.3 trillion opportunity** wit
 ## 🎯 Success Metrics
 
 ### Phase 1 (MVP - Months 1-3)
+
 - **100+ verified artisans** onboarded
 - **500+ services** listed across 10+ categories
 - **1,000+ registered customers**
 - **50+ successful bookings** completed
 
 ### Phase 2 (Growth - Months 4-6)
+
 - **500+ artisans** with geographic expansion beyond Lagos
 - **2,500+ services** with enhanced search capabilities
 - **5,000+ customers** with repeat booking behavior
 - **₦5M+ GMV** (Gross Merchandise Value)
 
 ### Phase 3 (Scale - Months 7-12)
+
 - **2,000+ artisans** across major Nigerian cities
 - **10,000+ services** with AI-powered recommendations
 - **25,000+ customers** with mobile app launch
@@ -119,6 +130,7 @@ The Nigerian handicrafts market represents a **₦2.3 trillion opportunity** wit
 ## Project Management Methodology: Agile with Scrum Framework
 
 ### Development Process
+
 - **2-week sprints** with clear deliverables
 - **Daily standups** for team synchronization
 - **Sprint reviews** with stakeholder demonstrations
@@ -130,14 +142,15 @@ The Nigerian handicrafts market represents a **₦2.3 trillion opportunity** wit
 ### Phase 1: Foundation & MVP (Weeks 1-8)
 
 #### Sprint 1-2: Project Setup & Core Authentication (Weeks 1-4)
+
 **Sprint 1 (Weeks 1-2): Infrastructure Setup**
+
 - [ ] **Environment Setup**
   - Initialize React frontend with modern tooling (Vite, TailwindCSS)
   - Set up Node.js/Express backend with MongoDB
   - Configure development, staging, and production environments
   - Set up version control with Git workflows
   - Establish CI/CD pipeline basics
-  
 - [ ] **Core Authentication System**
   - Implement JWT-based authentication
   - Create user registration/login for customers
@@ -146,6 +159,7 @@ The Nigerian handicrafts market represents a **₦2.3 trillion opportunity** wit
   - Basic error handling and validation
 
 **Sprint 2 (Weeks 3-4): User Management & Profiles**
+
 - [ ] **User Profiles**
   - Customer profile management
   - Artisan profile with business information
@@ -160,7 +174,9 @@ The Nigerian handicrafts market represents a **₦2.3 trillion opportunity** wit
   - User management interface basics
 
 #### Sprint 3-4: Core Service Management (Weeks 5-8)
+
 **Sprint 3 (Weeks 5-6): Service CRUD Operations**
+
 - [ ] **Service Creation System**
   - Multi-step service creation form
   - Category selection from 26+ predefined categories
@@ -176,6 +192,7 @@ The Nigerian handicrafts market represents a **₦2.3 trillion opportunity** wit
   - Service listing pagination
 
 **Sprint 4 (Weeks 7-8): Service Discovery & Search**
+
 - [ ] **Search & Filtering System**
   - Advanced search with multiple parameters
   - Category-based filtering
@@ -192,7 +209,9 @@ The Nigerian handicrafts market represents a **₦2.3 trillion opportunity** wit
 ### Phase 2: Enhanced Features & Admin Panel (Weeks 9-12)
 
 #### Sprint 5-6: Booking System & Featured Artisans (Weeks 9-12)
+
 **Sprint 5 (Weeks 9-10): Booking Workflow**
+
 - [ ] **Customer Booking System**
   - Multi-step booking form with date/time selection
   - Service requirement specification
@@ -207,6 +226,7 @@ The Nigerian handicrafts market represents a **₦2.3 trillion opportunity** wit
   - Basic booking analytics
 
 **Sprint 6 (Weeks 11-12): Featured Artisan System**
+
 - [ ] **Admin Featured Management**
   - Featured artisan selection interface
   - Featured order management (drag-and-drop reordering)
@@ -222,7 +242,9 @@ The Nigerian handicrafts market represents a **₦2.3 trillion opportunity** wit
 ### Phase 3: Polish & Production Ready (Weeks 13-16)
 
 #### Sprint 7-8: Platform Polish & Deployment (Weeks 13-16)
+
 **Sprint 7 (Weeks 13-14): UI/UX Enhancement & Testing**
+
 - [ ] **User Experience Optimization**
   - Mobile responsiveness across all pages
   - Loading states and skeleton screens
@@ -238,6 +260,7 @@ The Nigerian handicrafts market represents a **₦2.3 trillion opportunity** wit
   - Security testing and vulnerability assessment
 
 **Sprint 8 (Weeks 15-16): Production Deployment & Launch**
+
 - [ ] **Production Deployment**
   - Production environment configuration
   - Database migration and seeding
@@ -257,6 +280,7 @@ The Nigerian handicrafts market represents a **₦2.3 trillion opportunity** wit
 ### Core Development Team (5-7 developers)
 
 #### Frontend Team (2 developers)
+
 - **Senior Frontend Developer**
   - React component architecture
   - State management implementation
@@ -270,6 +294,7 @@ The Nigerian handicrafts market represents a **₦2.3 trillion opportunity** wit
   - Cross-browser compatibility
 
 #### Backend Team (2-3 developers)
+
 - **Senior Backend Developer**
   - API architecture and design
   - Database schema design
@@ -289,6 +314,7 @@ The Nigerian handicrafts market represents a **₦2.3 trillion opportunity** wit
   - Security and performance optimization
 
 #### Quality Assurance (1 tester)
+
 - **QA Engineer**
   - Test case development and execution
   - Bug tracking and reporting
@@ -296,12 +322,14 @@ The Nigerian handicrafts market represents a **₦2.3 trillion opportunity** wit
   - Performance and security testing
 
 ### Product & Design Support
+
 - **Product Manager**: Requirements gathering, stakeholder communication, sprint planning
 - **UI/UX Designer**: User interface design, user experience optimization, design system
 
 ## 🔧 Technical Implementation Details
 
 ### Frontend Development Stack
+
 ```
 React 18+ with TypeScript
 Vite for build tooling
@@ -313,6 +341,7 @@ Zustand for state management
 ```
 
 ### Backend Development Stack
+
 ```
 Node.js with Express.js
 MongoDB with Mongoose ODM
@@ -324,6 +353,7 @@ Winston for logging
 ```
 
 ### Development Tools & Processes
+
 ```
 Git with Gitflow workflow
 ESLint and Prettier for code quality
@@ -337,6 +367,7 @@ GitHub Actions for CI/CD
 ## 📊 Quality Assurance & Testing Strategy
 
 ### Testing Pyramid
+
 1. **Unit Tests (70%)**
    - Backend API functions
    - Frontend component logic
@@ -356,6 +387,7 @@ GitHub Actions for CI/CD
    - Payment processing
 
 ### Performance Standards
+
 - **Page Load Time**: < 3 seconds on 3G connection
 - **Time to Interactive**: < 5 seconds
 - **Core Web Vitals**: Meet Google's recommended thresholds
@@ -365,11 +397,13 @@ GitHub Actions for CI/CD
 ## 🚀 Deployment & Infrastructure
 
 ### Deployment Strategy
+
 - **Development**: Auto-deploy on feature branch merges
 - **Staging**: Auto-deploy on develop branch merges
 - **Production**: Manual approval for main branch deployments
 
 ### Infrastructure Requirements
+
 - **Frontend**: Static hosting (Vercel/Netlify)
 - **Backend**: Cloud hosting (Digital Ocean/AWS)
 - **Database**: MongoDB Atlas for managed database
@@ -377,6 +411,7 @@ GitHub Actions for CI/CD
 - **CDN**: Global content delivery for performance
 
 ### Monitoring & Analytics
+
 - **Application Performance**: New Relic or DataDog
 - **Error Tracking**: Sentry for real-time error monitoring
 - **User Analytics**: Google Analytics 4
@@ -385,6 +420,7 @@ GitHub Actions for CI/CD
 ## 🔒 Security & Compliance
 
 ### Security Measures
+
 - **Authentication**: JWT with refresh token rotation
 - **Authorization**: Role-based access control (RBAC)
 - **Data Protection**: Encryption at rest and in transit
@@ -392,6 +428,7 @@ GitHub Actions for CI/CD
 - **File Upload Security**: Type validation and malware scanning
 
 ### Compliance Considerations
+
 - **Data Privacy**: GDPR-compliant data handling
 - **Payment Security**: PCI DSS compliance for payment processing
 - **Local Regulations**: Nigerian data protection compliance
@@ -400,12 +437,14 @@ GitHub Actions for CI/CD
 ## 📈 Success Metrics & KPIs
 
 ### Technical Metrics
+
 - **System Uptime**: 99.9% availability target
 - **Bug Escape Rate**: < 5% of releases
 - **Code Coverage**: > 80% test coverage
 - **Performance**: Meet all Core Web Vitals thresholds
 
 ### Business Metrics
+
 - **User Acquisition**: Monthly new user registrations
 - **Engagement**: Daily/Monthly active users
 - **Conversion**: Service inquiry to booking rate
@@ -415,18 +454,21 @@ GitHub Actions for CI/CD
 ## 🔄 Post-Launch Roadmap
 
 ### Immediate Enhancements (Months 1-3)
+
 - Mobile application development (React Native)
 - Advanced search with AI recommendations
 - Review and rating system
 - Real-time messaging between customers and artisans
 
 ### Medium-term Features (Months 4-6)
+
 - Payment integration with local payment providers
 - Artisan portfolio galleries
 - Video consultation capabilities
 - Inventory management for artisans
 
 ### Long-term Vision (Months 7-12)
+
 - Multi-city expansion across Nigeria
 - Marketplace for handcrafted products (not just services)
 - Artisan training and certification programs
@@ -434,4 +476,4 @@ GitHub Actions for CI/CD
 
 ---
 
-**Ready to transform Nigeria's artisan ecosystem? Let's build BizBridge together! 🚀**
+**Ready to transform Nigeria's artisan ecosystem? Let's build bizzbridge together! 🚀**

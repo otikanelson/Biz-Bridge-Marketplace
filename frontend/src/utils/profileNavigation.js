@@ -7,8 +7,8 @@
  * @returns {string} The appropriate route
  */
 export const getProfileRoute = (userId, currentUserId) => {
-  if (!userId) return '/profile'; // Default to own profile
-  if (userId === currentUserId) return '/profile'; // Own profile
+  if (!userId) return "/profile"; // Default to own profile
+  if (userId === currentUserId) return "/profile"; // Own profile
   return `/profile/${userId}`; // Other user's profile
 };
 
@@ -28,7 +28,11 @@ export const canEditProfile = (profileUserId, currentUserId) => {
  * @param {string} artisanId - The artisan's user ID
  * @param {string} currentUserId - The current logged-in user's ID (optional)
  */
-export const navigateToArtisanProfile = (navigate, artisanId, currentUserId = null) => {
+export const navigateToArtisanProfile = (
+  navigate,
+  artisanId,
+  currentUserId = null,
+) => {
   const route = getProfileRoute(artisanId, currentUserId);
   navigate(route);
 };
@@ -40,18 +44,23 @@ export const navigateToArtisanProfile = (navigate, artisanId, currentUserId = nu
  * @param {object} profileData - The profile data object
  * @returns {object} Context object for UI rendering
  */
-export const getProfileContext = (profileUserId, currentUserId, profileData) => {
+export const getProfileContext = (
+  profileUserId,
+  currentUserId,
+  profileData,
+) => {
   const isOwnProfile = profileUserId === currentUserId;
   const isAuthenticated = !!currentUserId;
-  
+
   return {
     isOwnProfile,
     isAuthenticated,
     canEdit: isOwnProfile,
-    canContact: !isOwnProfile && isAuthenticated && profileData?.role === 'artisan',
+    canContact:
+      !isOwnProfile && isAuthenticated && profileData?.role === "artisan",
     canSave: !isOwnProfile && isAuthenticated,
-    viewerRole: currentUserId ? 'user' : 'guest',
-    profileOwnerRole: profileData?.role || 'unknown'
+    viewerRole: currentUserId ? "user" : "guest",
+    profileOwnerRole: profileData?.role || "unknown",
   };
 };
 
@@ -63,13 +72,13 @@ export const getProfileContext = (profileUserId, currentUserId, profileData) => 
  */
 export const getNavigationItems = (currentUser, isOwnProfile = true) => {
   const baseItems = [
-    { href: '/services', label: 'Browse Services' },
-    { href: '/dashboard', label: 'Dashboard' }
+    { href: "/services", label: "Browse Services" },
+    { href: "/dashboard", label: "Dashboard" },
   ];
 
   // Add "Your Profile" link when viewing others
   if (currentUser && !isOwnProfile) {
-    baseItems.push({ href: '/profile', label: 'Your Profile' });
+    baseItems.push({ href: "/profile", label: "Your Profile" });
   }
 
   return baseItems;
@@ -86,29 +95,29 @@ export const getQuickActions = (userRole, canEdit, servicesCount = 0) => {
   if (!canEdit) return [];
 
   const actions = [
-    { 
-      label: 'Complete Profile', 
-      href: '/profile/edit', 
-      icon: '✏️',
-      variant: 'secondary'
-    }
+    {
+      label: "Complete Profile",
+      href: "/profile/edit",
+      icon: "✏️",
+      variant: "secondary",
+    },
   ];
 
-  if (userRole === 'artisan') {
+  if (userRole === "artisan") {
     actions.unshift({
-      label: servicesCount === 0 ? 'Add Your First Service' : 'Add New Service',
-      href: '/ServicesAdd',
-      icon: '🛠️',
-      variant: 'primary'
+      label: servicesCount === 0 ? "Add Your First Service" : "Add New Service",
+      href: "/ServicesAdd",
+      icon: "🛠️",
+      variant: "primary",
     });
   }
 
-  if (userRole === 'customer') {
+  if (userRole === "customer") {
     actions.push({
-      label: 'Browse Services',
-      href: '/services',
-      icon: '🔍',
-      variant: 'primary'
+      label: "Browse Services",
+      href: "/services",
+      icon: "🔍",
+      variant: "primary",
     });
   }
 
@@ -123,26 +132,26 @@ export const getQuickActions = (userRole, canEdit, servicesCount = 0) => {
  */
 export const getPaymentWarning = (pageContext, userRole = null) => {
   const warnings = {
-    'profile-contact': {
-      size: 'small',
-      variant: 'warning',
-      show: userRole === 'artisan'
+    "profile-contact": {
+      size: "small",
+      variant: "warning",
+      show: userRole === "artisan",
     },
-    'service-request': {
-      size: 'default',
-      variant: 'warning',
-      show: true
+    "service-request": {
+      size: "default",
+      variant: "warning",
+      show: true,
     },
-    'booking-page': {
-      size: 'large',
-      variant: 'critical',
-      show: true
+    "booking-page": {
+      size: "large",
+      variant: "critical",
+      show: true,
     },
-    'services-tab': {
-      size: 'default',
-      variant: 'info',
-      show: userRole === 'artisan'
-    }
+    "services-tab": {
+      size: "default",
+      variant: "info",
+      show: userRole === "artisan",
+    },
   };
 
   const config = warnings[pageContext];
@@ -159,13 +168,13 @@ export const getPaymentWarning = (pageContext, userRole = null) => {
 export const validateProfileRoute = (userId, currentUser, navigate) => {
   // If no userId in URL but user is logged in, redirect to own profile
   if (!userId && currentUser) {
-    navigate('/profile', { replace: true });
+    navigate("/profile", { replace: true });
     return false;
   }
 
   // If userId matches current user, redirect to clean own profile URL
   if (userId && currentUser && userId === currentUser._id) {
-    navigate('/profile', { replace: true });
+    navigate("/profile", { replace: true });
     return false;
   }
 
@@ -179,22 +188,20 @@ export const validateProfileRoute = (userId, currentUser, navigate) => {
  * @returns {array} Tab configuration array
  */
 export const getProfileTabs = (userRole, servicesCount = 0) => {
-  const baseTabs = [
-    { key: 'overview', label: 'Overview', icon: '📋' }
-  ];
+  const baseTabs = [{ key: "overview", label: "Overview", icon: "📋" }];
 
-  if (userRole === 'artisan') {
+  if (userRole === "artisan") {
     return [
       ...baseTabs,
-      { key: 'services', label: 'Services', icon: '🛠️', count: servicesCount },
-      { key: 'portfolio', label: 'Portfolio', icon: '🎨' },
-      { key: 'contact', label: 'Contact', icon: '📞' }
+      { key: "services", label: "Services", icon: "🛠️", count: servicesCount },
+      { key: "portfolio", label: "Portfolio", icon: "🎨" },
+      { key: "contact", label: "Contact", icon: "📞" },
     ];
   } else {
     return [
       ...baseTabs,
-      { key: 'activity', label: 'Activity', icon: '📊' },
-      { key: 'preferences', label: 'Preferences', icon: '⚙️' }
+      { key: "activity", label: "Activity", icon: "📊" },
+      { key: "preferences", label: "Preferences", icon: "⚙️" },
     ];
   }
 };
@@ -206,19 +213,19 @@ export const getProfileTabs = (userRole, servicesCount = 0) => {
  * @returns {object} Page metadata
  */
 export const getProfileMetadata = (profileData, isOwnProfile) => {
-  const name = profileData?.name || profileData?.username || 'User';
-  const role = profileData?.role || 'user';
-  
+  const name = profileData?.name || profileData?.username || "User";
+  const role = profileData?.role || "user";
+
   if (isOwnProfile) {
     return {
-      title: 'Your Profile - BizBridge',
-      description: 'Manage your BizBridge profile and settings'
+      title: "Your Profile - bizzbridge",
+      description: "Manage your bizzbridge profile and settings",
     };
   }
 
   return {
-    title: `${name} - ${role === 'artisan' ? 'Artisan' : 'Customer'} Profile - BizBridge`,
-    description: `View ${name}'s ${role === 'artisan' ? 'services and portfolio' : 'profile'} on BizBridge`
+    title: `${name} - ${role === "artisan" ? "Artisan" : "Customer"} Profile - bizzbridge`,
+    description: `View ${name}'s ${role === "artisan" ? "services and portfolio" : "profile"} on bizzbridge`,
   };
 };
 
@@ -230,11 +237,12 @@ export const getProfileMetadata = (profileData, isOwnProfile) => {
  */
 export const isActionAllowed = (action, context) => {
   const permissions = {
-    'edit': context.canEdit,
-    'contact': context.canContact,
-    'save': context.canSave,
-    'view-private': context.isOwnProfile,
-    'view-stats': context.isOwnProfile || context.profileOwnerRole === 'artisan'
+    edit: context.canEdit,
+    contact: context.canContact,
+    save: context.canSave,
+    "view-private": context.isOwnProfile,
+    "view-stats":
+      context.isOwnProfile || context.profileOwnerRole === "artisan",
   };
 
   return permissions[action] || false;
@@ -252,7 +260,7 @@ const ProfileNavigation = {
   validateProfileRoute,
   getProfileTabs,
   getProfileMetadata,
-  isActionAllowed
+  isActionAllowed,
 };
 
 export default ProfileNavigation;

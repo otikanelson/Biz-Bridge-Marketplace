@@ -1,4 +1,5 @@
-# BizBridge 2-Week Development Plan
+# bizzbridge 2-Week Development Plan
+
 ## No-Payment Service & Booking System Implementation
 
 ---
@@ -6,14 +7,16 @@
 ## **📅 WEEK 1: Core Backend & Data Model Changes**
 
 ### **Day 1 (Monday): Database Schema Updates**
+
 **Goal**: Update all models to support new pricing system and remove payment dependencies
 
 **Tasks (4-6 hours)**:
+
 - [ ] **Service Model Updates**
   - Add `pricing` field with 3 options (fixed/negotiate/categorized)
   - Add `hasBreakdown` and `breakdownSupported` fields
   - Remove payment-related fields if any
-- [ ] **Booking Model Updates** 
+- [ ] **Booking Model Updates**
   - Remove ALL payment fields (pricing, paymentTerms, depositAmount, etc.)
   - Simplify status to: `['in_progress', 'completed', 'cancelled']`
   - Add `agreement` field for contract tracking
@@ -26,9 +29,11 @@
 ---
 
 ### **Day 2 (Tuesday): Service Creation Backend**
+
 **Goal**: Enable artisans to create services with new pricing options
 
 **Tasks (5-7 hours)**:
+
 - [ ] **Update Service Controller**
   - Modify `createService` to handle 3 pricing types
   - Add validation for categorized services (woodwork/metalwork/textiles only)
@@ -44,13 +49,15 @@
 ---
 
 ### **Day 3 (Wednesday): Request & Booking Flow Backend**
+
 **Goal**: Update request acceptance to create simplified bookings
 
 **Tasks (5-7 hours)**:
+
 - [ ] **Update ServiceRequest Controller**
   - Add `selectedCategory` handling for categorized services
   - Update request creation to validate pricing types
-- [ ] **Update Booking Controller**  
+- [ ] **Update Booking Controller**
   - Remove all payment processing logic
   - Simplify booking creation (no payment validation)
   - Update status change logic (customer-only completion)
@@ -64,15 +71,17 @@
 ---
 
 ### **Day 4 (Thursday): Contract & Agreement System**
+
 **Goal**: Create contract generation and agreement tracking
 
 **Tasks (4-6 hours)**:
+
 - [ ] **Contract Templates**
   - Create 3 contract templates (fixed/negotiate/categorized)
-  - Add BizBridge disclaimers and warnings
+  - Add bizzbridge disclaimers and warnings
   - Include dispute resolution terms
 - [ ] **Agreement Endpoints**
-  - POST `/api/bookings/:id/accept-contract` 
+  - POST `/api/bookings/:id/accept-contract`
   - GET `/api/bookings/:id/contract`
   - Track both parties' contract acceptance
 - [ ] **Update Booking Model** with agreement timestamps
@@ -83,9 +92,11 @@
 ---
 
 ### **Day 5 (Friday): Dispute System & Testing**
+
 **Goal**: Add basic dispute filing and complete backend testing
 
 **Tasks (4-6 hours)**:
+
 - [ ] **Dispute System**
   - POST `/api/bookings/:id/dispute` endpoint
   - GET `/api/disputes` for admin view (future)
@@ -104,9 +115,11 @@
 ## **📅 WEEK 2: Frontend Implementation & User Experience**
 
 ### **Day 6 (Monday): Service Creation Frontend**
+
 **Goal**: Update service creation form with new pricing options
 
 **Tasks (6-8 hours)**:
+
 - [ ] **Update Service Creation Form**
   - Add radio buttons for 3 pricing options
   - Conditional fields based on pricing type selected
@@ -123,9 +136,11 @@
 ---
 
 ### **Day 7 (Tuesday): Customer Request Flow Frontend**
+
 **Goal**: Update customer request process for new flow
 
 **Tasks (6-8 hours)**:
+
 - [ ] **Update Service Request Form**
   - Add category selection for categorized services
   - Show pricing information based on service type
@@ -142,9 +157,11 @@
 ---
 
 ### **Day 8 (Wednesday): Booking Management Frontend**
+
 **Goal**: Update booking interfaces for new simplified flow
 
 **Tasks (6-8 hours)**:
+
 - [ ] **Update Booking Dashboard**
   - Remove all payment-related displays
   - Simplify booking cards (show status, date, basic info)
@@ -163,9 +180,11 @@
 ---
 
 ### **Day 9 (Thursday): Profile & Navigation Updates**
+
 **Goal**: Implement dynamic profile system and update navigation
 
 **Tasks (5-7 hours)**:
+
 - [ ] **Dynamic Profile System**
   - Update profile routing (own vs others)
   - Add "View Artisan Profile" from service cards
@@ -184,9 +203,11 @@
 ---
 
 ### **Day 10 (Friday): Final Testing & Documentation**
+
 **Goal**: Complete testing, bug fixes, and documentation updates
 
 **Tasks (6-8 hours)**:
+
 - [ ] **End-to-End Testing**
   - Complete artisan → service creation → customer request → booking flow
   - Test all 3 pricing options thoroughly
@@ -209,18 +230,21 @@
 ## **🚀 IMMEDIATE FUTURE IMPROVEMENTS (Next 1-2 Months)**
 
 ### **Phase 2A: Enhanced User Experience**
+
 - PDF contract generation and download
 - Enhanced dispute resolution interface
 - Email notifications for booking status changes
 - Mobile-responsive improvements
 
 ### **Phase 2B: Admin Features**
+
 - Admin dashboard for dispute mediation
 - User account flagging system
 - Service quality monitoring
 - Analytics dashboard
 
 ### **Phase 2C: Advanced Features**
+
 - In-app messaging improvements
 - Calendar integration for scheduling
 - Service portfolio enhancements
@@ -231,12 +255,14 @@
 ## **🎯 LONG-TERM ROADMAP (3-6 Months)**
 
 ### **Phase 3: Business Growth**
+
 - Expanded category breakdowns (pottery, jewelry, etc.)
 - Artisan verification system
 - Service certification program
 - Regional expansion beyond Lagos
 
 ### **Phase 4: Platform Maturity**
+
 - Mobile app development
 - Advanced analytics and reporting
 - Partnership integrations
@@ -247,22 +273,26 @@
 ## **📋 DAILY WORKFLOW RECOMMENDATIONS**
 
 ### **Start Each Day (30 mins)**:
+
 1. Review previous day's work
 2. Test what was built yesterday
 3. Check for any obvious bugs
 4. Plan today's specific tasks
 
 ### **End Each Day (15 mins)**:
+
 1. Commit all working code
 2. Document any issues found
 3. Note tomorrow's priorities
 4. Update this plan if needed
 
 ### **Weekly Check-ins**:
+
 - **End of Week 1**: Backend should be fully functional
 - **End of Week 2**: Frontend should be complete and tested
 
 ### **Emergency Buffer**:
+
 - **Weekend of Week 1**: Available for backend catch-up if needed
 - **Weekend of Week 2**: Available for final polish and bug fixes
 
@@ -271,12 +301,14 @@
 ## **🎯 SUCCESS CRITERIA**
 
 ### **Week 1 Success**:
+
 - [ ] All payment processing code removed
 - [ ] Service creation supports 3 pricing options
 - [ ] Request → Booking flow works without payment
 - [ ] Basic contract generation working
 
 ### **Week 2 Success**:
+
 - [ ] Artisans can create services with new pricing
 - [ ] Customers can request services and select categories
 - [ ] Bookings can be completed by customers
@@ -284,6 +316,7 @@
 - [ ] All payment references removed from UI
 
 ### **Overall Success**:
+
 - [ ] Complete end-to-end flow without payment processing
 - [ ] Clear warnings and disclaimers throughout
 - [ ] Professional contract system in place
@@ -294,12 +327,14 @@
 ## **⚠️ RISK MITIGATION**
 
 ### **If Behind Schedule**:
+
 1. **Priority Features**: Focus on core request → booking flow first
 2. **Defer Non-Critical**: Move advanced dispute features to Phase 2
 3. **Simplify UI**: Use basic styling, enhance later
 4. **Get Help**: Consider hiring freelancer for specific tasks
 
 ### **If Blocked on Technical Issues**:
+
 1. **Ask for Help**: Use Stack Overflow, Discord communities
 2. **Simplify Approach**: Choose simpler implementation methods
 3. **Skip and Return**: Mark issues and continue with other features
