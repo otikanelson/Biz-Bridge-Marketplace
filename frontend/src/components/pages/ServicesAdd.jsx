@@ -453,7 +453,7 @@ const ServicesAdd = () => {
             <div className="flex items-center cursor-pointer py-1" onClick={() => navigate('/')}>
               <span className="text-red-500 text-4xl select-none font-bold">𐐒</span>
               <span className="text-white text-3xl select-none font-bold">B</span>
-              <span className="text-red-500 text-lg select-none font-semibold ml-3">BizBridge</span>
+              <span className="text-red-500 text-lg select-none font-semibold ml-3">bizzbridge</span>
             </div>
 
             {/* Navigation */}
@@ -673,7 +673,7 @@ const ServicesAdd = () => {
                     <div className="ml-3">
                       <h3 className="text-sm font-medium text-yellow-800">Important Notice</h3>
                       <div className="text-sm text-yellow-700 mt-1">
-                        BizBridge does not process payments. All pricing is for reference only. Payment arrangements are made directly between you and your customers.
+                        bizzbridge does not process payments. All pricing is for reference only. Payment arrangements are made directly between you and your customers.
                       </div>
                     </div>
                   </div>
@@ -935,7 +935,7 @@ const ServicesAdd = () => {
                     <div className="ml-3">
                       <h3 className="text-sm font-medium text-red-800">Payment Notice</h3>
                       <div className="text-sm text-red-700 mt-1">
-                        Remember: BizBridge does not handle payments. All transactions and payment arrangements are made directly between you and your customers.
+                        Remember: bizzbridge does not handle payments. All transactions and payment arrangements are made directly between you and your customers.
                       </div>
                     </div>
                   </div>
