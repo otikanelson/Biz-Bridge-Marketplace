@@ -20,6 +20,10 @@ export const protect = async (req, res, next) => {
   try {
     req.user = await User.findById(decoded._id || decoded.userId).select('-password');
     if (!req.user || req.user.isActive === false) return deny(res, 'Account not found');
+    // Changing the password logs out every other device.
+    if (req.user.passwordChangedAt && decoded.iat * 1000 < req.user.passwordChangedAt.getTime()) {
+      return deny(res, 'Your password was changed. Please log in again.');
+    }
     // Taken from the database record, never from the token.
     req.isDemo = !!req.user.isDemo;
     next();

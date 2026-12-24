@@ -3,6 +3,7 @@ import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import { CloudinaryStorage, cloudinaryConfig } from './cloudStorage.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -33,7 +34,7 @@ const createUploadDirs = () => {
 createUploadDirs();
 
 // ✅ PROFILE IMAGE STORAGE
-const profileStorage = multer.diskStorage({
+const profileDisk = multer.diskStorage({
   destination: (req, file, cb) => {
     const uploadPath = path.join(__dirname, '../../uploads/profiles');
     cb(null, uploadPath);
@@ -47,7 +48,7 @@ const profileStorage = multer.diskStorage({
 });
 
 // ✅ SERVICE IMAGE STORAGE
-const serviceStorage = multer.diskStorage({
+const serviceDisk = multer.diskStorage({
   destination: (req, file, cb) => {
     const uploadPath = path.join(__dirname, '../../uploads/services');
     cb(null, uploadPath);
@@ -61,7 +62,7 @@ const serviceStorage = multer.diskStorage({
 });
 
 // ✅ CAC DOCUMENT STORAGE
-const cacStorage = multer.diskStorage({
+const cacDisk = multer.diskStorage({
   destination: (req, file, cb) => {
     const uploadPath = path.join(__dirname, '../../uploads/cac');
     cb(null, uploadPath);
@@ -75,7 +76,7 @@ const cacStorage = multer.diskStorage({
 });
 
 // ✅ CONTENT IMAGE STORAGE (for rich content / adverts)
-const contentStorage = multer.diskStorage({
+const contentDisk = multer.diskStorage({
   destination: (req, file, cb) => {
     const uploadPath = path.join(__dirname, '../../uploads/content');
     cb(null, uploadPath);
@@ -87,6 +88,13 @@ const contentStorage = multer.diskStorage({
     cb(null, `content-${uniqueSuffix}${ext}`);
   }
 });
+
+// Cloudinary when CLOUDINARY_URL is set, the local uploads folder otherwise
+const pickStorage = (disk, folder) => (cloudinaryConfig() ? new CloudinaryStorage(folder) : disk);
+const profileStorage = pickStorage(profileDisk, 'profiles');
+const serviceStorage = pickStorage(serviceDisk, 'services');
+const cacStorage = pickStorage(cacDisk, 'cac');
+const contentStorage = pickStorage(contentDisk, 'content');
 
 // ✅ IMAGE FILE FILTER
 const imageFilter = (req, file, cb) => {
@@ -262,6 +270,7 @@ export const handleUploadErrorGeneral = (err, req, res, next) => {
 // ✅ UTILITY FUNCTION - Convert file path to URL (FIXED)
 export const getFileUrl = (filePath) => {
   if (!filePath) return null;
+  if (/^https?:\/\//.test(filePath)) return filePath; // cloud storage
   
   // Convert Windows backslashes to forward slashes
   const normalizedPath = filePath.replace(/\\/g, '/');

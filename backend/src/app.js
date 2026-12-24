@@ -15,6 +15,10 @@ import userRoutes from "./routes/userRoutes.js";
 import serviceRequestRoutes from "./routes/serviceRequestRoutes.js";
 import bookingRoutes from "./routes/bookingRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
+import notificationRoutes from "./routes/notificationRoutes.js";
+import favouriteRoutes from "./routes/favouriteRoutes.js";
+import messageRoutes from "./routes/messageRoutes.js";
+import reportRoutes from "./routes/reportRoutes.js";
 import { connectDB } from "./config/db.js";
 import { mailProvider } from "./config/features.js";
 import { errorResponder } from "./utils/http.js";
@@ -106,6 +110,10 @@ export function createApp({ connect = true } = {}) {
   app.use("/api/service-requests", serviceRequestRoutes);
   app.use("/api/bookings", bookingRoutes);
   app.use("/api/dashboard", dashboardRoutes);
+  app.use("/api/notifications", notificationRoutes);
+  app.use("/api/favourites", favouriteRoutes);
+  app.use("/api/messages", messageRoutes);
+  app.use("/api/reports", reportRoutes);
 
   app.use((req, res) =>
     res

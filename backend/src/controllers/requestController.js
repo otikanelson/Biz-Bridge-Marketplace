@@ -8,6 +8,8 @@ import { resolvePrice } from '../utils/pricing.js';
 import { buildAgreementText } from '../utils/contractGenerator.js';
 import { HttpError, pagination } from '../utils/http.js';
 import { recomputeArtisanStats } from '../services/ratings.js';
+import { requestAccepted, requestCancelled, requestCreated, requestDeclined } from '../services/notifications.js';
+import { isBlockedBetween } from '../utils/blocks.js';
 
 export const REQUEST_POPULATE = [
   { path: 'customer', select: 'fullName username profileImage customerLocation isDemo' },
@@ -31,6 +33,10 @@ export async function createRequest(req, res) {
   if (!service || !service.isActive) throw new HttpError(404, 'This service is not available');
   if (service.artisan.toString() === req.user._id.toString()) {
     throw new HttpError(400, "You can't request your own service");
+  }
+
+  if (await isBlockedBetween(service.artisan, req.user._id)) {
+    throw new HttpError(403, "You can't send requests to this artisan");
   }
 
   if (service.pricing?.type === 'categorized') {
@@ -66,6 +72,7 @@ export async function createRequest(req, res) {
   });
 
   await request.populate(REQUEST_POPULATE);
+  await requestCreated(request);
   res.status(201).json({ success: true, message: 'Request sent to the artisan', request });
 }
 
@@ -173,6 +180,7 @@ export async function acceptRequest(req, res) {
     await recomputeArtisanStats(claimed.artisan);
 
     await claimed.populate(REQUEST_POPULATE);
+    await requestAccepted(claimed, booking);
     res.json({ success: true, message: 'Request accepted. The customer will be asked to confirm.', request: claimed, booking });
   } catch (err) {
     // Roll the request back so the artisan can try again.
@@ -187,6 +195,7 @@ export async function declineRequest(req, res) {
   request.decline(req.user._id, req.body.reason);
   await request.save();
   await request.populate(REQUEST_POPULATE);
+  await requestDeclined(request);
   res.json({ success: true, message: 'Request declined', request });
 }
 
@@ -196,5 +205,6 @@ export async function cancelRequest(req, res) {
   request.cancel(req.user._id);
   await request.save();
   await request.populate(REQUEST_POPULATE);
+  await requestCancelled(request);
   res.json({ success: true, message: 'Request cancelled', request });
 }

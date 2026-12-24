@@ -15,6 +15,11 @@ import {
   deleteSavedAddress
 } from '../controllers/userController.js';
 
+import { asyncHandler as h } from '../utils/http.js';
+import { deleteMyAccount } from '../controllers/accountController.js';
+import { getArtisanReviews } from '../controllers/reviewController.js';
+import { blockUser, listBlocked, unblockUser } from '../controllers/safetyController.js';
+
 const router = express.Router();
 
 // @desc    Get featured artisans (public)
@@ -58,6 +63,14 @@ router.put('/me/addresses/:addressId', protect, updateSavedAddress);
 // @route   DELETE /api/users/me/addresses/:addressId
 // @access  Private
 router.delete('/me/addresses/:addressId', protect, deleteSavedAddress);
+
+// ========== ACCOUNT, REVIEWS & BLOCKING ==========
+
+router.delete('/me', protect, blockDemoUser, h(deleteMyAccount));
+router.get('/me/blocked', protect, h(listBlocked));
+router.post('/:userId/block', protect, blockDemoUser, h(blockUser));
+router.delete('/:userId/block', protect, blockDemoUser, h(unblockUser));
+router.get('/:userId/reviews', h(getArtisanReviews));
 
 // @desc    Get any user's profile by ID (public view, but context-aware if authenticated)
 // @route   GET /api/users/:userId

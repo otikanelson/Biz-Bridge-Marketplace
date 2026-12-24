@@ -58,6 +58,29 @@ const UserSchema = new mongoose.Schema({
     type: Date,
     default: Date.now
   },
+  passwordChangedAt: {
+    type: Date
+  },
+  passwordReset: {
+    codeHash: { type: String, select: false },
+    expiresAt: { type: Date, select: false },
+    attempts: { type: Number, select: false },
+    lastSentAt: { type: Date, select: false }
+  },
+  // Phones that receive push messages (mobile app)
+  pushTokens: {
+    type: [{
+      _id: false,
+      token: { type: String, required: true },
+      platform: { type: String, enum: ['ios', 'android'] },
+      addedAt: { type: Date, default: Date.now }
+    }],
+    select: false
+  },
+  blockedUsers: {
+    type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+    select: false
+  },
 
   // ========== CUSTOMER-SPECIFIC FIELDS ==========
   // Personal Information
@@ -156,6 +179,10 @@ const UserSchema = new mongoose.Schema({
   savedArtisans: [{
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User'
+  }],
+  savedServices: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Service'
   }],
   bookingHistory: [{
     type: mongoose.Schema.Types.ObjectId,

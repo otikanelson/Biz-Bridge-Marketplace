@@ -2,6 +2,7 @@
 import Booking from '../models/booking.js';
 import { HttpError, pagination } from '../utils/http.js';
 import { refreshStatsForBooking } from '../services/ratings.js';
+import { bookingCancelled, bookingCompleted, bookingConfirmed, bookingReviewed } from '../services/notifications.js';
 
 export const BOOKING_POPULATE = [
   { path: 'customer', select: 'fullName username profileImage customerLocation isDemo' },
@@ -34,8 +35,10 @@ async function loadForParty(id, user) {
   return booking;
 }
 
-const respond = async (res, booking, message) => {
+// `tell` notifies the other party once names are loaded
+const respond = async (res, booking, message, tell) => {
   await booking.populate(BOOKING_POPULATE);
+  if (tell) await tell(booking);
   res.json({ success: true, message, booking });
 };
 
@@ -50,7 +53,7 @@ export async function confirmBooking(req, res) {
   const booking = await loadForParty(req.params.id, req.user);
   booking.confirmAgreement(req.user._id);
   await booking.save();
-  await respond(res, booking, 'Agreement confirmed. The job is now in progress.');
+  await respond(res, booking, 'Agreement confirmed. The job is now in progress.', bookingConfirmed);
 }
 
 // POST /api/bookings/:id/complete  (customer)
@@ -59,7 +62,7 @@ export async function completeBooking(req, res) {
   booking.complete(req.user._id);
   await booking.save();
   await refreshStatsForBooking(booking);
-  await respond(res, booking, 'Marked as complete. You can now leave a review.');
+  await respond(res, booking, 'Marked as complete. You can now leave a review.', bookingCompleted);
 }
 
 // POST /api/bookings/:id/cancel  { reason, note }
@@ -68,7 +71,7 @@ export async function cancelBooking(req, res) {
   booking.cancel(req.user._id, req.body.reason, req.body.note);
   await booking.save();
   await refreshStatsForBooking(booking);
-  await respond(res, booking, 'Booking cancelled');
+  await respond(res, booking, 'Booking cancelled', (b) => bookingCancelled(b, req.user._id));
 }
 
 // POST /api/bookings/:id/review  { rating, comment }
@@ -77,5 +80,5 @@ export async function reviewBooking(req, res) {
   booking.addReview(req.user._id, req.body.rating, req.body.comment);
   await booking.save();
   await refreshStatsForBooking(booking);
-  await respond(res, booking, 'Thanks for your review');
+  await respond(res, booking, 'Thanks for your review', (b) => bookingReviewed(b, req.user._id, Number(req.body.rating)));
 }

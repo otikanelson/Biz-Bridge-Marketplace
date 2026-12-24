@@ -6,6 +6,7 @@ import { HttpError } from '../utils/http.js';
 import { emailVerificationMode, demoLoginEnabled } from '../config/features.js';
 import { issueCode, verifyCode, EmailVerificationError } from '../services/emailVerification.js';
 import { ensureDemoCustomer } from '../services/demoAccount.js';
+import { getFileUrl } from '../middleware/upload.js';
 
 const VERIFICATION_FIELDS =
   '+emailVerification.codeHash +emailVerification.expiresAt +emailVerification.attempts +emailVerification.lastSentAt';
@@ -68,7 +69,7 @@ export const register = (role) => async (req, res) => {
       websiteURL: b.websiteURL || undefined,
     };
   }
-  if (req.file) data.profileImage = `/uploads/profiles/${req.file.filename}`;
+  if (req.file) data.profileImage = getFileUrl(req.file.path);
   if (emailVerificationMode() === 'off') data.emailVerifiedAt = new Date();
 
   const user = await User.create(data);

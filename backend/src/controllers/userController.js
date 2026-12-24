@@ -1,6 +1,7 @@
 // backend/src/controllers/userController.js
 import User from '../models/user.js';
 import Service from '../models/service.js';
+import { getFileUrl } from '../middleware/upload.js';
 
 // @desc    Get user profile by ID (public view; private fields only for the owner)
 // @route   GET /api/users/:userId
@@ -146,21 +147,8 @@ export const uploadProfileImage = async (req, res) => {
       });
     }
 
-    // ✅ FIX: Store the proper URL path format
-    // Convert file path to proper URL format: /uploads/profiles/filename.jpg
-    const relativePath = req.file.path.replace(/\\/g, '/'); // Convert Windows backslashes
-    let imageUrl;
-    
-    if (relativePath.includes('uploads/')) {
-      // Extract the uploads/... portion
-      const uploadsIndex = relativePath.indexOf('uploads/');
-      imageUrl = '/' + relativePath.substring(uploadsIndex);
-    } else {
-      // Fallback: construct path manually
-      imageUrl = `/uploads/profiles/${req.file.filename}`;
-    }
+    const imageUrl = getFileUrl(req.file.path);
 
-    
     // Update user's profile image
     user.profileImage = imageUrl;
     await user.save();

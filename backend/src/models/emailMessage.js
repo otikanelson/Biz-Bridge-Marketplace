@@ -21,7 +21,7 @@ const EmailMessageSchema = new mongoose.Schema(
     },
     purpose: {
       type: String,
-      enum: ['verify_email'],
+      enum: ['verify_email', 'reset_password'],
       default: 'verify_email',
     },
     user: {

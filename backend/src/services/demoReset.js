@@ -4,6 +4,8 @@ import User from '../models/user.js';
 import ServiceRequest from '../models/serviceRequest.js';
 import Booking from '../models/booking.js';
 import EmailMessage from '../models/emailMessage.js';
+import Message from '../models/message.js';
+import Notification from '../models/notification.js';
 import { refreshStatsForBooking } from './ratings.js';
 
 export async function planDemoReset(demoUserId) {
@@ -25,6 +27,8 @@ export async function resetDemoCustomer(demoUserId) {
   await Booking.deleteMany({ _id: { $in: bookings.map((b) => b._id) } });
   await ServiceRequest.deleteMany({ _id: { $in: requests.map((r) => r._id) } });
   await EmailMessage.deleteMany({ _id: { $in: emails.map((e) => e._id) } });
+  await Message.deleteMany({ request: { $in: requests.map((r) => r._id) } });
+  await Notification.deleteMany({ user: demoUser._id });
 
   // Reviews the demo customer left are gone now; recompute the affected ratings.
   const seen = new Set();
@@ -44,6 +48,7 @@ export async function resetDemoCustomer(demoUserId) {
         profileImage: null,
         savedAddresses: [],
         savedArtisans: [],
+        savedServices: [],
         bookingHistory: [],
         'preferences.favoriteCategories': [],
       },

@@ -4,6 +4,7 @@ import { protect, authorize } from '../middleware/authMiddleware.js';
 import { requireVerifiedEmail } from '../middleware/requireVerifiedEmail.js';
 import { asyncHandler } from '../utils/http.js';
 import { browseServices } from '../controllers/serviceBrowse.js';
+import { getServiceReviews } from '../controllers/reviewController.js';
 import { uploadServiceImages, uploadContentImage } from '../middleware/upload.js';
 import {
   createService,
@@ -78,6 +79,11 @@ router.get('/content/icons', getAvailableIcons);
 // @route   GET /api/services/pricing/:pricingType
 // @access  Public
 router.get('/pricing/:pricingType', getServicesByPricingType);
+
+// @desc    Customer reviews of a service
+// @route   GET /api/services/:serviceId/reviews
+// @access  Public
+router.get('/:serviceId/reviews', asyncHandler(getServiceReviews));
 
 // ✅ PROTECTED ROUTES (SPECIFIC ROUTES FIRST)
 // Apply authentication to routes that need it
