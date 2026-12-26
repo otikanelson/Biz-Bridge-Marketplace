@@ -78,3 +78,7 @@ Firebase credentials: https://docs.expo.dev/push-notifications/fcm-credentials/
 - Change `com.bizzbridge.mobile` in `app.json` now if you want another id. It is fixed after the first release.
 - For website links to open the app, host `/.well-known/assetlinks.json` (Android) and
   `/.well-known/apple-app-site-association` (iOS) on the website.
+
+  Images:
+  <img width="591" height="1280" alt="bizzbridge-app-ad" src="https://github.com/user-attachments/assets/d6fa3a69-fdf2-4959-889e-8813e42fc1cc" />
+
